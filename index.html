@@ -57,7 +57,7 @@ h1{font-size:clamp(34px,5.5vw,96px);font-weight:900;line-height:1}
   <img id="poster" alt="Marc dans le magasin de ski" src="videos/marc.jpg">
   <div id="bubble"></div>
 </div>
-<div id="hud"><div class="t">The Mom Test · <b>Repars avec un engagement</b></div><div class="dots" id="dots"><i></i><i></i><i></i></div></div>
+<div id="hud"><div class="t">The Mom Test · <b>Repars avec un engagement</b></div><div class="dots" id="dots"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
 <button id="skip" title="Passer (flèche droite)">Passer ▶</button>
 <div class="overlay" id="ov"></div>
 
@@ -65,43 +65,73 @@ h1{font-size:clamp(34px,5.5vw,96px);font-weight:900;line-height:1}
 (function(){
 "use strict";
 const CLIPS={
- "01_intro":"Salut ! C'est quoi ton projet ?",
- "02_compliment":"Trop bien, j'adore ton idée !",
- "03_flou":"Euh ouais, sûrement… Les gens aiment bien acheter en ligne, non ?",
- "04_vecu":"Oh là… J'ai fait trois magasins, deux heures d'essayage, et elles me font quand même mal.",
- "05_prix":"Combien ? Euh… je sais pas, cinquante francs ? Peut-être…",
- "06_avis":"Le scan à la maison ? Ouais, pourquoi pas, ça a l'air cool.",
- "07_probleme":"Franchement ? Je rentre à midi tellement j'ai mal, et j'ai déjà payé cent vingt francs de réglages.",
- "08_auCourant":"Ok, tiens-moi au courant.",
- "09_temps":"Tester ton scan samedi ? Ok, je passe à dix heures !",
- "10_contact":"Bien sûr, je t'envoie le numéro du président de mon club de ski.",
- "11_argent":"Allez, si ça règle mes pieds, je mets cinquante francs d'acompte.",
- "12_recontacte":"Ah… euh, je vais y réfléchir. Je te recontacte, ok ?"
+ m01_intro:"Salut ! C'est toi qui voulais me parler ? Vas-y, j'ai cinq minutes avant d'aller skier, je t'écoute.",
+ m02_compliment:"Ah ouais, franchement c'est génial comme idée ! Tout le monde achète en ligne maintenant. Je suis sûr que tu vas cartonner.",
+ m03_saison:"Une trentaine de jours par an, surtout à Verbier. Le week-end, et quelques jours en semaine quand le boulot me laisse tranquille.",
+ m04_oriente:"Euh… ouais, un peu, je suppose. C'est jamais super agréable, mais bon, c'est comme acheter un jean, quoi.",
+ m05_vecu:"Il y a deux ans, j'ai fait trois magasins et essayé dix paires. Le vendeur disait que c'était parfait, mais après une heure de ski, j'avais très mal aux pieds.",
+ m06_hypothese:"Ouais, sûrement ! Si c'est simple et rapide, pourquoi pas. Je l'utiliserais carrément, enfin… je pense, ouais.",
+ m07_fonctions:"Hmm… qu'elle me dise direct la bonne taille ? Un comparateur de prix, ce serait cool. Et des avis d'autres skieurs, aussi.",
+ m08_impact:"Franchement ? Je rentre souvent à midi. J'ai payé cent vingt francs de réglages, on m'a chauffé la coque deux fois… et j'ai toujours mal.",
+ m09_opinion:"Peut-être, ouais. Je sais pas trop comment ça marche, ton scan, mais si c'est précis, ça pourrait aider, j'imagine.",
+ m10_prix:"Combien ? Euh… je sais pas, cinquante balles de plus, peut-être ? Faut voir, ça dépend de plein de trucs.",
+ m11_essaye:"J'ai acheté des semelles sur mesure, cent quatre-vingts francs. J'ai même cherché un bootfitter à Genève, mais deux heures de route… j'ai laissé tomber.",
+ m12_recommande:"Ah ben ouais, carrément ! Si ton appli existe un jour, je la partage à tous mes potes, pas de souci.",
+ m13_techno:"Ah ouais, une IA qui mesure au millimètre ? Impressionnant, bravo. Moi j'y connais rien, mais ça a l'air super solide.",
+ m14_club:"Oh oui ! La moitié du club se plaint de ses chaussures. Laurent, le président, il en a changé trois fois en cinq ans.",
+ m15_lesgens:"Les gens ? Aucune idée. Peut-être les jeunes. Moi, perso, j'aime bien toucher et essayer avant d'acheter, tu vois.",
+ m16_oublie:"Bonne question… Tu m'as pas demandé si je rachète cette année. Et oui : avant Noël, parce que là, je peux plus.",
+ m17_aucourant:"Ouais, ouais, tiens-moi au courant. Allez, j'y vais, mon cours commence. Bon ski !",
+ m18_temps:"Tester ton scan samedi ? Ok, ça me va. Je passe à dix heures avant d'aller skier, envoie-moi l'adresse.",
+ m19_contact:"Bien sûr ! Je t'envoie le numéro de Laurent, le président du club. Il va adorer t'en parler, crois-moi.",
+ m20_argent:"Allez, si ça règle mes pieds, je mets cinquante francs d'acompte.",
+ m21_bateau:"Euh… écoute, c'est sympa, mais je vais y réfléchir. Envoie-moi un petit message, je te recontacte, ok ?"
 };
-// Chaque choix fait avancer la discussion. Le verdict n'arrive qu'à la fin.
+// good:true = ce que le livre recommande. Rien n'est montré pendant la vidéo : tout arrive au récap.
 const STEPS=[
- {kicker:"1 / 3",q:"Marc te demande ton projet. Tu lui dis quoi ?",choices:[
-   {t:"« Je vends des chaussures de ski en ligne avec un scan du pied. Tu achèterais ? »",clip:"02_compliment",good:false,
-    why:"Tu as présenté <em>ton idée</em> et demandé une promesse : Marc t'a fait un <em>compliment</em>. Ça fait plaisir, mais ça ne t'apprend rien."},
-   {t:"« Tu penses que ça intéresserait les gens ? »",clip:"03_flou",good:false,
-    why:"Question sur <em>les autres</em> et <em>le futur</em> : réponse floue. Marc devine, il ne parle pas de sa vie."},
-   {t:"« Raconte-moi comment tu as acheté tes dernières chaussures de ski. »",clip:"04_vecu",good:true,
-    why:"Tu as demandé un <em>fait passé</em> sur <em>sa vie</em> : il t'a raconté ce qu'il a vraiment vécu."}]},
- {kicker:"2 / 3",q:"Tu continues la discussion. Tu lui demandes quoi ?",choices:[
-   {t:"« Et tes chaussures actuelles, ça se passe comment sur une journée de ski ? »",clip:"07_probleme",good:true,key:true,
-    why:"Tu as creusé <em>son quotidien</em> : il rentre à midi et a déjà payé 120 CHF de réglages. Tu as trouvé <em>son vrai problème</em>."},
-   {t:"« Tu paierais combien pour un scan du pied à la maison ? »",clip:"05_prix",good:false,
-    why:"Un prix <em>hypothétique</em>, c'est un chiffre au hasard. Mieux : demander ce qu'il a <em>déjà payé</em>."},
-   {t:"« Tu crois que le scan à la maison, ça marcherait ? »",clip:"06_avis",good:false,
-    why:"Tu as demandé son <em>avis sur ton idée</em> : il reste poli, tu n'apprends rien de vrai."}]},
- {kicker:"3 / 3",q:"Comment tu termines la discussion ?",final:true,choices:[
-   {t:"« Super, merci ! Je te tiens au courant ? »",cur:null},
-   {t:"« Tu viens tester notre scan samedi ? »",cur:0},
-   {t:"« Tu me présenterais au président de ton club de ski ? »",cur:1},
+ {kicker:"1 / 6",q:"Marc t'accorde cinq minutes. Tu commences comment ?",choices:[
+   {t:"« J'ai une idée : des chaussures de ski vendues en ligne, avec un scan 3D du pied fait à la maison. T'en penses quoi ? »",clip:"m02_compliment",good:false,
+    why:"Tu as ouvert en <em>présentant ton idée</em>. Résultat : un <em>compliment</em>. Le livre le dit : dès que tu pitches, les gens deviennent polis et tu n'apprends plus rien."},
+   {t:"« Tu skies beaucoup ? Raconte-moi un peu ta saison. »",clip:"m03_saison",good:true,f:"vie",
+    why:"Tu as commencé par <em>sa vie</em>, sans parler de ton projet. Il se détend et te donne du contexte réel."},
+   {t:"« Est-ce que tu trouves que c'est galère d'acheter des chaussures de ski ? »",clip:"m04_oriente",good:false,
+    why:"Question <em>orientée</em> : tu lui souffles la réponse que tu veux entendre. Il acquiesce mollement, sans rien de concret."}]},
+ {kicker:"2 / 6",q:"Tu enchaînes. Tu lui demandes quoi ?",choices:[
+   {t:"« Raconte-moi la dernière fois que tu as acheté des chaussures de ski. »",clip:"m05_vecu",good:true,f:"vecu",
+    why:"Tu as demandé un <em>fait précis du passé</em>. Il te raconte ce qui s'est vraiment passé : trois magasins, dix paires, et des pieds en compote."},
+   {t:"« Si tu pouvais scanner ton pied depuis chez toi, tu le ferais ? »",clip:"m06_hypothese",good:false,
+    why:"Question <em>hypothétique sur le futur</em> : « sûrement… je pense ». Les gens sont trop optimistes sur ce qu'ils feront un jour."},
+   {t:"« Qu'est-ce qui te plairait dans une appli pour choisir ses chaussures ? »",clip:"m07_fonctions",good:false,
+    why:"Tu as récolté des <em>idées de fonctionnalités</em>. Ce n'est pas un problème réel : il faut creuser <em>pourquoi</em> il voudrait ça."}]},
+ {kicker:"3 / 6",q:"Tu creuses un peu plus.",choices:[
+   {t:"« Tu penses qu'un scan précis aurait pu t'éviter ça ? »",clip:"m09_opinion",good:false,
+    why:"Tu lui as demandé son <em>avis sur ta solution</em>. Il ne sait pas comment ça marche : sa réponse ne vaut rien."},
+   {t:"« Et sur une vraie journée de ski, ça donne quoi avec tes chaussures actuelles ? »",clip:"m08_impact",good:true,f:"douleur",
+    why:"Tu as mesuré <em>l'impact réel</em> : il rentre à midi et a déjà payé 120 CHF de réglages. C'est <em>son vrai problème</em>, et il lui coûte de l'argent."},
+   {t:"« Tu serais prêt à payer combien pour ne plus avoir ce problème ? »",clip:"m10_prix",good:false,
+    why:"Un <em>prix hypothétique</em>, c'est un chiffre au hasard. Mieux : demander combien ça lui <em>coûte déjà</em>."}]},
+ {kicker:"4 / 6",q:"Tu veux savoir si ça le gêne vraiment.",choices:[
+   {t:"« Tu recommanderais une appli comme ça à tes potes ? »",clip:"m12_recommande",good:false,
+    why:"Encore une <em>promesse sur le futur</em>. « Carrément ! » ne coûte rien à dire."},
+   {t:"« Notre scan utilise une IA qui mesure ton pied au millimètre. Ça te parle ? »",clip:"m13_techno",good:false,
+    why:"Tu es reparti en <em>mode pitch</em>. Il est impressionné par la techno… mais ça ne dit rien de son besoin."},
+   {t:"« Qu'est-ce que tu as déjà essayé pour régler ça ? »",clip:"m11_essaye",good:true,f:"essaye",
+    why:"Question clé du livre : <em>ce qu'il a déjà essayé</em>. Semelles à 180 CHF, recherche d'un bootfitter… S'il cherche déjà une solution, le problème est sérieux."}]},
+ {kicker:"5 / 6",q:"Avant de conclure…",choices:[
+   {t:"« Est-ce qu'il y a une question que j'aurais dû te poser ? »",clip:"m16_oublie",good:true,f:"timing",
+    why:"Une des questions préférées de l'auteur. Il te révèle ce que tu avais raté : <em>il rachète avant Noël</em>."},
+   {t:"« Il y a d'autres gens autour de toi qui ont ce problème ? »",clip:"m14_club",good:true,f:"club",
+    why:"« Qui d'autre devrais-je rencontrer ? » : tu découvres <em>tout un club</em> de clients potentiels, et son président."},
+   {t:"« Tu crois que les gens achèteraient leurs chaussures de ski en ligne ? »",clip:"m15_lesgens",good:false,
+    why:"Tu lui demandes de deviner pour <em>les autres</em>. Il ne sait pas… même si, au passage, il t'apprend qu'il aime essayer avant d'acheter."}]},
+ {kicker:"6 / 6",q:"Comment tu termines la discussion ?",final:true,choices:[
+   {t:"« Super, merci pour ton temps ! Je te tiens au courant ? »",cur:null},
+   {t:"« Tu viendrais tester un prototype du scan samedi matin ? »",cur:0},
+   {t:"« Tu me présenterais à d'autres skieurs de ton club ? »",cur:1},
    {t:"« Tu réserves une paire avec 50 CHF d'acompte ? »",cur:2}]}
 ];
-const MONEY=[["⏱","Du temps","09_temps"],["🤝","Un contact","10_contact"],["💰","De l'argent","11_argent"]];
-
+const MONEY=[["⏱","Du temps","m18_temps"],["🤝","Un contact","m19_contact"],["💰","De l'argent","m20_argent"]];
+function shuffle(a){a=a.map((c,i)=>Object.assign({},c,{i}));for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 const $=s=>document.querySelector(s);
 const vid=$("#vid"),poster=$("#poster"),bubble=$("#bubble"),ov=$("#ov"),skip=$("#skip");
 let step=0,path=[],onEnd=null,fallbackTimer=null;
@@ -129,39 +159,40 @@ function home(){
 function choose(){
  const S=STEPS[step];dots();
  showOv(`<div class="kicker">${S.kicker}</div><div class="q">${S.q}</div>
- <div class="choices">${S.choices.map((c,i)=>`<button class="choice" data-a="pick" data-i="${i}"><span class="k">${i+1}</span>${c.t}</button>`).join("")}</div>`);
+ <div class="choices">${(S.final?S.choices.map((c,i)=>Object.assign({},c,{i})):shuffle(S.choices)).map((c,k)=>`<button class="choice" data-a="pick" data-i="${c.i}" data-k="${k+1}"><span class="k">${k+1}</span>${c.t}</button>`).join("")}</div>`);
 }
 function pick(i){
  const S=STEPS[step],c=S.choices[i];
  if(!S.final){path.push(c);play(c.clip,()=>{step++;choose();});return;}
- const found=path.some(p=>p.key);
- let clip,win=false;
- if(c.cur===null)clip="08_auCourant";
- else if(found){clip=MONEY[c.cur][2];win=true;}
- else clip="12_recontacte";
- play(clip,()=>end(c,found,win));
+ const f=new Set(path.filter(p=>p.good).map(p=>p.f)), g=f.size, pain=f.has("douleur");
+ let ok=false;
+ if(c.cur===0||c.cur===1)ok=pain&&g>=3;
+ else if(c.cur===2)ok=pain&&f.has("essaye")&&g>=4;
+ const clip=c.cur===null?"m17_aucourant":(ok?MONEY[c.cur][2]:"m21_bateau");
+ play(clip,()=>end(c,pain,ok,g));
 }
-function end(c,found,win){
- step=3;dots();
+function end(c,pain,win,g){
+ step=6;dots();
  let tag,lesson;
  if(win){tag=`<div class="tag win">🏆 Tu repars avec un engagement !</div>`;
-  lesson=`Marc te donne <em>${MONEY[c.cur][1].toLowerCase()}</em>. Il accepte parce que tu as d'abord trouvé <em>son vrai problème</em>.`;}
+  lesson=`Marc te donne <em>${MONEY[c.cur][1].toLowerCase()}</em>. Il accepte parce que tu as compris <em>son vrai problème</em> et ce qu'il lui coûte.`;}
  else if(c.cur===null){tag=`<div class="tag ko">💨 Tu repars les mains vides</div>`;
-  lesson=`« Tiens-moi au courant » n'est <em>pas un engagement</em>. ${found?"Tu avais trouvé son problème, mais tu n'as rien demandé de concret !":"Et tu n'as jamais trouvé son vrai problème."}`;}
+  lesson=`« Je te tiens au courant », ce n'est <em>pas un engagement</em>. ${pain?"Tu avais trouvé son problème… mais tu ne lui as rien demandé de concret. Le livre le dit : la seule vraie erreur, c'est de ne rien demander.":"Et tu n'as jamais vraiment trouvé son problème."}`;}
  else{tag=`<div class="tag ko">💨 « Je te recontacte »… la phrase bateau</div>`;
-  lesson=`Tu as demandé un engagement, mais Marc ne voit pas <em>pourquoi</em> il le donnerait : tu n'as jamais trouvé <em>son vrai problème</em>.`;}
- const recap=path.map((p,i)=>`<div class="rc ${p.good?"ok":"ko"}"><b>${p.good?"✅":"❌"} Question ${i+1}</b><span>${p.t}</span><small>${p.why}</small></div>`).join("");
+  lesson=c.cur===2&&pain?`Demander de l'argent, c'est l'engagement le plus fort : il faut avoir prouvé qu'il <em>cherche déjà une solution</em>. Tu n'es pas allé assez loin.`:`Tu as demandé un engagement, mais Marc ne voit pas <em>pourquoi</em> il le donnerait : tu n'as pas assez creusé <em>son vrai problème</em>.`;}
+ const recap=path.map((p,i)=>`<div class="rc ${p.good?"ok":"ko"}"><b>${p.good?"✅":"❌"} Étape ${i+1}</b><span>${p.t}</span><small>${p.why}</small></div>`).join("");
  showOv(`<div class="verdict">${tag}<div class="lesson">${lesson}</div>
+ <p class="sub">Bonnes questions : <b style="color:#F9C74F">${g} / 5</b></p>
  <div class="recap">${recap}</div>
  <div class="money">${MONEY.map((m,k)=>`<div class="${win&&c.cur===k?"got":""}"><b>${m[0]}</b>${m[1]}</div>`).join("")}</div>
- <p class="sub">Parle de <b>sa vie</b>, demande <b>le passé</b>, écoute… et finis par un <b>engagement</b>.</p>
+ <p class="sub">Parle de <b>sa vie</b>, demande <b>le passé</b>, cherche <b>ce qu'il a déjà essayé</b>… et finis par un <b>engagement</b>.</p>
  <button class="btn" data-a="home">🔁 Rejouer</button></div>`);
 }
 document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;b.blur();const a=b.dataset.a;
- if(a==="start")play("01_intro",choose);else if(a==="pick")pick(+b.dataset.i);else if(a==="home")home();});
+ if(a==="start")play("m01_intro",choose);else if(a==="pick")pick(+b.dataset.i);else if(a==="home")home();});
 document.addEventListener("keydown",e=>{
  if(onEnd&&(e.key==="ArrowRight"||e.key===" ")){e.preventDefault();vid.pause();finish();return;}
- const n=parseInt(e.key,10);const btn=n?document.querySelector(`.overlay.show [data-a="pick"][data-i="${n-1}"]`):null;
+ const n=parseInt(e.key,10);const btn=n?document.querySelector(`.overlay.show [data-a="pick"][data-k="${n}"]`):null;
  if(btn){btn.click();return;}
  if(e.key==="Enter"){const f=document.querySelector(".overlay.show .btn");if(f)f.click();}
 });
