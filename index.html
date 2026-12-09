@@ -31,8 +31,6 @@ video,#poster{width:100%;height:100%;object-fit:contain;background:#000}
 .choice{display:flex;align-items:center;gap:1em;text-align:left;background:#fff;color:var(--navy);font-size:clamp(16px,1.9vw,32px);font-weight:800;padding:.7em 1em;border-radius:.8em;box-shadow:0 6px 0 rgba(0,0,0,.25);transition:transform .12s}
 .choice:hover{transform:translateY(-3px) scale(1.01)}
 .choice .k{flex:none;width:1.8em;height:1.8em;border-radius:50%;display:grid;place-items:center;background:var(--coral);color:#fff;font-size:.85em}
-.team{font-size:clamp(14px,1.3vw,22px);font-weight:800;color:#cfd3ef}
-.team span{padding:.1em .6em;border-radius:99px;color:#fff}
 .verdict{display:flex;flex-direction:column;align-items:center;gap:1.6vh;max-width:1000px;text-align:center}
 .tag{font-weight:900;font-size:clamp(18px,2vw,34px);padding:.3em 1em;border-radius:99px}
 .tag.ko{background:var(--coral)}.tag.ok{background:var(--ok)}.tag.win{background:var(--gold);color:var(--navy)}
@@ -47,8 +45,10 @@ video,#poster{width:100%;height:100%;object-fit:contain;background:#000}
 .money div.got{outline:6px solid var(--gold)}
 h1{font-size:clamp(34px,5.5vw,96px);font-weight:900;line-height:1}
 .sub{font-size:clamp(16px,1.8vw,30px);color:#cfd3ef;max-width:30em;text-align:center;line-height:1.35}
-.teams{display:flex;gap:1em}
-.teams span{font-weight:900;padding:.4em 1.2em;border-radius:99px;font-size:clamp(14px,1.5vw,26px)}
+.recap{display:grid;gap:10px;width:min(1000px,92vw);text-align:left}
+.rc{background:rgba(255,255,255,.08);border-radius:.8em;padding:.6em .9em;display:grid;gap:.2em;font-size:clamp(13px,1.2vw,19px)}
+.rc b{font-size:1.05em}.rc span{font-weight:700;color:#fff}.rc small{color:#cfd3ef;font-size:.95em;line-height:1.35}.rc small em{font-style:normal;color:var(--gold)}
+.overlay{overflow-y:auto;justify-content:safe center}
 </style>
 </head>
 <body>
@@ -64,7 +64,6 @@ h1{font-size:clamp(34px,5.5vw,96px);font-weight:900;line-height:1}
 <script>
 (function(){
 "use strict";
-const TEAMS=[{nm:"Rouge",c:"#E53935"},{nm:"Bleu",c:"#1E88E5"},{nm:"Vert",c:"#43A047"}];
 const CLIPS={
  "01_intro":"Salut ! C'est quoi ton projet ?",
  "02_compliment":"Trop bien, j'adore ton idée !",
@@ -76,115 +75,93 @@ const CLIPS={
  "08_auCourant":"Ok, tiens-moi au courant.",
  "09_temps":"Tester ton scan samedi ? Ok, je passe à dix heures !",
  "10_contact":"Bien sûr, je t'envoie le numéro du président de mon club de ski.",
- "11_argent":"Allez, si ça règle mes pieds, je mets cinquante francs d'acompte."
+ "11_argent":"Allez, si ça règle mes pieds, je mets cinquante francs d'acompte.",
+ "12_recontacte":"Ah… euh, je vais y réfléchir. Je te recontacte, ok ?"
 };
-// Étapes de l'histoire
+// Chaque choix fait avancer la discussion. Le verdict n'arrive qu'à la fin.
 const STEPS=[
- {kicker:"Choix 1 / 3",q:"Marc te demande ton projet. Tu lui dis quoi ?",choices:[
-   {t:"« Je vends des chaussures de ski en ligne avec un scan du pied. Tu achèterais ? »",clip:"02_compliment",ok:false,
-    lesson:"Un <em>compliment</em>, c'est gentil… mais ça ne t'apprend rien. Tu as parlé de <em>ton idée</em>, pas de <em>sa vie</em>."},
-   {t:"« Tu penses que ça intéresserait les gens ? »",clip:"03_flou",ok:false,
-    lesson:"Réponse <em>floue</em> sur le futur. Il devine pour les autres : aucune info fiable."},
-   {t:"« Raconte-moi comment tu as acheté tes dernières chaussures de ski. »",clip:"04_vecu",ok:true,
-    lesson:"Bien joué ! Tu demandes un <em>fait passé</em> sur <em>sa vie</em> : tu découvres un vrai problème."}]},
- {kicker:"Choix 2 / 3",q:"Il a mal aux pieds. Tu creuses comment ?",choices:[
-   {t:"« Tu paierais combien pour éviter ça ? »",clip:"05_prix",ok:false,
-    lesson:"Un prix <em>hypothétique</em>, c'est un chiffre au hasard. Demande plutôt ce qu'il a <em>déjà payé</em>."},
-   {t:"« Et ces douleurs, ça a changé quoi sur ta saison ? »",clip:"07_probleme",ok:true,
-    lesson:"Top ! Tu mesures <em>l'impact réel</em> : il rentre à midi et a déjà dépensé 120 CHF. Le problème est sérieux."},
-   {t:"« Tu crois que le scan à la maison, ça marcherait ? »",clip:"06_avis",ok:false,
-    lesson:"Tu lui demandes son <em>avis sur ton idée</em> : il reste poli. Ramène la discussion à ce qu'il vit."}]},
- {kicker:"Choix 3 / 3 · Le moment clé",q:"Comment tu termines la discussion ?",final:true,choices:[
-   {t:"« Super, merci ! Je te tiens au courant ? »",clip:"08_auCourant",cur:null,
-    lesson:"« Tiens-moi au courant » n'est <em>pas un engagement</em>. Marc t'a déjà oublié : la discussion est perdue."},
-   {t:"« Tu viens tester notre scan samedi ? »",clip:"09_temps",cur:0,
-    lesson:"Marc donne de son <em>temps</em> : un vrai engagement !"},
-   {t:"« Tu me présenterais au président de ton club de ski ? »",clip:"10_contact",cur:1,
-    lesson:"Marc met sa <em>réputation</em> en jeu : un vrai engagement !"},
-   {t:"« Tu réserves une paire avec 50 CHF d'acompte ? »",clip:"11_argent",cur:2,
-    lesson:"Marc sort son <em>argent</em> : l'engagement le plus fort !"}]}
+ {kicker:"1 / 3",q:"Marc te demande ton projet. Tu lui dis quoi ?",choices:[
+   {t:"« Je vends des chaussures de ski en ligne avec un scan du pied. Tu achèterais ? »",clip:"02_compliment",good:false,
+    why:"Tu as présenté <em>ton idée</em> et demandé une promesse : Marc t'a fait un <em>compliment</em>. Ça fait plaisir, mais ça ne t'apprend rien."},
+   {t:"« Tu penses que ça intéresserait les gens ? »",clip:"03_flou",good:false,
+    why:"Question sur <em>les autres</em> et <em>le futur</em> : réponse floue. Marc devine, il ne parle pas de sa vie."},
+   {t:"« Raconte-moi comment tu as acheté tes dernières chaussures de ski. »",clip:"04_vecu",good:true,
+    why:"Tu as demandé un <em>fait passé</em> sur <em>sa vie</em> : il t'a raconté ce qu'il a vraiment vécu."}]},
+ {kicker:"2 / 3",q:"Tu continues la discussion. Tu lui demandes quoi ?",choices:[
+   {t:"« Et tes chaussures actuelles, ça se passe comment sur une journée de ski ? »",clip:"07_probleme",good:true,key:true,
+    why:"Tu as creusé <em>son quotidien</em> : il rentre à midi et a déjà payé 120 CHF de réglages. Tu as trouvé <em>son vrai problème</em>."},
+   {t:"« Tu paierais combien pour un scan du pied à la maison ? »",clip:"05_prix",good:false,
+    why:"Un prix <em>hypothétique</em>, c'est un chiffre au hasard. Mieux : demander ce qu'il a <em>déjà payé</em>."},
+   {t:"« Tu crois que le scan à la maison, ça marcherait ? »",clip:"06_avis",good:false,
+    why:"Tu as demandé son <em>avis sur ton idée</em> : il reste poli, tu n'apprends rien de vrai."}]},
+ {kicker:"3 / 3",q:"Comment tu termines la discussion ?",final:true,choices:[
+   {t:"« Super, merci ! Je te tiens au courant ? »",cur:null},
+   {t:"« Tu viens tester notre scan samedi ? »",cur:0},
+   {t:"« Tu me présenterais au président de ton club de ski ? »",cur:1},
+   {t:"« Tu réserves une paire avec 50 CHF d'acompte ? »",cur:2}]}
 ];
-const MONEY=[["⏱","Du temps"],["🤝","De la réputation"],["💰","De l'argent"]];
+const MONEY=[["⏱","Du temps","09_temps"],["🤝","Un contact","10_contact"],["💰","De l'argent","11_argent"]];
 
 const $=s=>document.querySelector(s);
 const vid=$("#vid"),poster=$("#poster"),bubble=$("#bubble"),ov=$("#ov"),skip=$("#skip");
-let step=0,turn=0,errors=0,onEnd=null,fallbackTimer=null;
+let step=0,path=[],onEnd=null,fallbackTimer=null;
 
-function teamTag(){const t=TEAMS[turn%3];return `<div class="team">C'est à l'équipe <span style="background:${t.c}">${t.nm}</span> de choisir</div>`;}
 function dots(){document.querySelectorAll("#dots i").forEach((d,i)=>d.classList.toggle("on",i<step));}
 function hideOv(){ov.classList.remove("show");ov.innerHTML="";}
 function showOv(html){ov.innerHTML=html;ov.classList.add("show");}
-
 function play(code,then){
- hideOv();clearTimeout(fallbackTimer);onEnd=then;skip.style.display="block";
- bubble.style.display="none";
- vid.style.display="block";poster.style.display="none";
- vid.src="videos/"+code+".mp4";
- vid.onerror=()=>fallback(code);
- const p=vid.play();if(p)p.catch(()=>fallback(code));
+ hideOv();clearTimeout(fallbackTimer);onEnd=then;skip.style.display="block";bubble.style.display="none";
+ vid.style.display="block";poster.style.display="none";vid.src="videos/"+code+".mp4";
+ vid.onerror=()=>fallback(code);const p=vid.play();if(p)p.catch(()=>fallback(code));
 }
-function fallback(code){ // vidéo absente : image + bulle
- if(!onEnd)return;
- vid.style.display="none";poster.style.display="block";
- bubble.textContent="« "+CLIPS[code]+" »";bubble.style.display="block";
- clearTimeout(fallbackTimer);fallbackTimer=setTimeout(finish,4500);
-}
+function fallback(code){if(!onEnd)return;vid.style.display="none";poster.style.display="block";
+ bubble.textContent="« "+CLIPS[code]+" »";bubble.style.display="block";clearTimeout(fallbackTimer);fallbackTimer=setTimeout(finish,4500);}
 function finish(){clearTimeout(fallbackTimer);skip.style.display="none";const f=onEnd;onEnd=null;if(f)f();}
 vid.addEventListener("ended",finish);
 skip.onclick=()=>{vid.pause();finish();};
 
 function home(){
- step=0;turn=0;errors=0;dots();
- vid.removeAttribute("src");vid.style.display="none";poster.style.display="block";bubble.style.display="none";
+ step=0;path=[];dots();vid.removeAttribute("src");vid.style.display="none";poster.style.display="block";bubble.style.display="none";
  showOv(`<div class="kicker">Atelier · The Mom Test</div><h1>Repars avec<br>un engagement</h1>
- <p class="sub">Tu vends des chaussures de ski en ligne avec un scan du pied. Marc est skieur. À vous de choisir quoi lui dire… et de repartir avec <b style="color:#F9C74F">du temps, un contact ou de l'argent</b>.</p>
- <div class="teams">${TEAMS.map(t=>`<span style="background:${t.c}">${t.nm}</span>`).join("")}</div>
+ <p class="sub">Tu vends des chaussures de ski en ligne avec un scan du pied. Marc est skieur. Choisis ce que tu lui dis… et essaie de repartir avec <b style="color:#F9C74F">du temps, un contact ou de l'argent</b>.</p>
  <button class="btn" data-a="start">▶ Commencer</button>`);
 }
 function choose(){
  const S=STEPS[step];dots();
- showOv(`<div class="kicker">${S.kicker}</div><div class="q">${S.q}</div>${teamTag()}
+ showOv(`<div class="kicker">${S.kicker}</div><div class="q">${S.q}</div>
  <div class="choices">${S.choices.map((c,i)=>`<button class="choice" data-a="pick" data-i="${i}"><span class="k">${i+1}</span>${c.t}</button>`).join("")}</div>`);
 }
 function pick(i){
  const S=STEPS[step],c=S.choices[i];
- play(c.clip,()=>result(c));
+ if(!S.final){path.push(c);play(c.clip,()=>{step++;choose();});return;}
+ const found=path.some(p=>p.key);
+ let clip,win=false;
+ if(c.cur===null)clip="08_auCourant";
+ else if(found){clip=MONEY[c.cur][2];win=true;}
+ else clip="12_recontacte";
+ play(clip,()=>end(c,found,win));
 }
-function result(c){
- const S=STEPS[step];
- if(S.final){end(c);return;}
- if(c.ok){
-  showOv(`<div class="verdict"><div class="tag ok">✅ Bonne question</div><div class="lesson">${c.lesson}</div>
-  <button class="btn" data-a="next">Continuer ➜</button></div>`);
- }else{
-  errors++;
-  showOv(`<div class="verdict"><div class="tag ko">❌ Mauvaise donnée</div><div class="lesson">${c.lesson}</div>
-  <button class="btn" data-a="retry">↩ Reposer une question</button></div>`);
- }
-}
-function end(c){
+function end(c,found,win){
  step=3;dots();
- const win=c.cur!==null;
- showOv(`<div class="verdict"><div class="tag ${win?"win":"ko"}">${win?"🏆 Tu repars avec un engagement !":"💨 Tu repars les mains vides"}</div>
- <div class="lesson">${c.lesson}</div>
- <div class="money">${MONEY.map((m,k)=>`<div class="${c.cur===k?"got":""}"><b>${m[0]}</b>${m[1]}</div>`).join("")}</div>
- <p class="sub">Mauvaises questions en route : <b style="color:#F9C74F">${errors}</b> · Parle de <b>sa vie</b>, demande <b>le passé</b>, écoute… et finis par un <b>engagement</b>.</p>
- <div class="row"><button class="btn alt" data-a="other">Essayer une autre fin</button><button class="btn" data-a="home">🔁 Rejouer depuis le début</button></div></div>`);
+ let tag,lesson;
+ if(win){tag=`<div class="tag win">🏆 Tu repars avec un engagement !</div>`;
+  lesson=`Marc te donne <em>${MONEY[c.cur][1].toLowerCase()}</em>. Il accepte parce que tu as d'abord trouvé <em>son vrai problème</em>.`;}
+ else if(c.cur===null){tag=`<div class="tag ko">💨 Tu repars les mains vides</div>`;
+  lesson=`« Tiens-moi au courant » n'est <em>pas un engagement</em>. ${found?"Tu avais trouvé son problème, mais tu n'as rien demandé de concret !":"Et tu n'as jamais trouvé son vrai problème."}`;}
+ else{tag=`<div class="tag ko">💨 « Je te recontacte »… la phrase bateau</div>`;
+  lesson=`Tu as demandé un engagement, mais Marc ne voit pas <em>pourquoi</em> il le donnerait : tu n'as jamais trouvé <em>son vrai problème</em>.`;}
+ const recap=path.map((p,i)=>`<div class="rc ${p.good?"ok":"ko"}"><b>${p.good?"✅":"❌"} Question ${i+1}</b><span>${p.t}</span><small>${p.why}</small></div>`).join("");
+ showOv(`<div class="verdict">${tag}<div class="lesson">${lesson}</div>
+ <div class="recap">${recap}</div>
+ <div class="money">${MONEY.map((m,k)=>`<div class="${win&&c.cur===k?"got":""}"><b>${m[0]}</b>${m[1]}</div>`).join("")}</div>
+ <p class="sub">Parle de <b>sa vie</b>, demande <b>le passé</b>, écoute… et finis par un <b>engagement</b>.</p>
+ <button class="btn" data-a="home">🔁 Rejouer</button></div>`);
 }
-document.addEventListener("click",e=>{
- const b=e.target.closest("[data-a]");if(!b)return;b.blur();
- const a=b.dataset.a;
- if(a==="start")play("01_intro",choose);
- else if(a==="pick")pick(+b.dataset.i);
- else if(a==="next"){step++;turn++;choose();}
- else if(a==="retry"){turn++;choose();}
- else if(a==="other"){step=2;turn++;choose();}
- else if(a==="home")home();
-});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;b.blur();const a=b.dataset.a;
+ if(a==="start")play("01_intro",choose);else if(a==="pick")pick(+b.dataset.i);else if(a==="home")home();});
 document.addEventListener("keydown",e=>{
  if(onEnd&&(e.key==="ArrowRight"||e.key===" ")){e.preventDefault();vid.pause();finish();return;}
- const n=parseInt(e.key,10);
- const btn=n?document.querySelector(`.overlay.show [data-a="pick"][data-i="${n-1}"]`):null;
+ const n=parseInt(e.key,10);const btn=n?document.querySelector(`.overlay.show [data-a="pick"][data-i="${n-1}"]`):null;
  if(btn){btn.click();return;}
  if(e.key==="Enter"){const f=document.querySelector(".overlay.show .btn");if(f)f.click();}
 });
