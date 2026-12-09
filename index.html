@@ -64,7 +64,7 @@ h1{font-size:clamp(34px,5.5vw,96px);font-weight:900;line-height:1;text-align:cen
   <img id="poster" alt="" src="videos/marc.jpg">
   <div id="bubble"></div>
 </div>
-<div id="hud"><div class="t">The Mom Test · <b>Repars avec un engagement</b></div><div class="dots" id="dots"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+<div id="hud"><div class="t">The Mom Test · <b>Repars avec un engagement</b></div><div class="dots" id="dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
 <button id="skip" title="Passer (flèche droite)">Passer ▶</button>
 <div class="overlay" id="ov"></div>
 
@@ -76,6 +76,7 @@ SCEN.ski={name:"Chaussures de ski",emoji:"⛷️",who:"Marc",elle:false,poster:"
  card:"Chaussures de ski en ligne avec scan du pied",
  intro:"Tu vends des chaussures de ski en ligne avec un scan du pied. Marc est skieur. Choisis ce que tu lui dis… et essaie de repartir avec",
  clips:{
+ m00_froid:"Euh… on se connaît ? Écoute, j'ai pas trop le temps… Bon, vas-y, mais vite.",
  m01_intro:"Salut ! C'est toi qui voulais me parler ? Vas-y, j'ai cinq minutes avant d'aller skier, je t'écoute.",
  m02_compliment:"Ah ouais, franchement c'est génial comme idée ! Tout le monde achète en ligne maintenant. Je suis sûr que tu vas cartonner.",
  m03_saison:"Une trentaine de jours par an, surtout à Verbier. Le week-end, et quelques jours en semaine quand le boulot me laisse tranquille.",
@@ -100,7 +101,11 @@ SCEN.ski={name:"Chaussures de ski",emoji:"⛷️",who:"Marc",elle:false,poster:"
 },
 // good:true = ce que le livre recommande. Rien n'est montré pendant la vidéo : tout arrive au récap.
 steps:[
- {q:"Marc t'accorde cinq minutes. Tu commences comment ?",choices:[
+ {q:"Marc sort du magasin de ski, il ne te connaît pas. Comment tu l'abordes ?",choices:[
+   {t:"« Salut ! Je m'appelle Tassilo, je suis étudiant. On essaie de comprendre pourquoi c'est si dur de trouver des chaussures de ski qui vont bien. Tu aurais cinq minutes pour m'aider ? »",clip:"m01_intro",good:true,f:"accroche",why:"Tu as abordé la personne <em>simplement</em>, comme une conversation, en demandant de l'aide. Elle accepte volontiers. L'auteur conseille de garder ça <em>décontracté</em> : dire qui tu es, que tu essaies de régler un problème (pas de vendre), et <em>demander de l'aide</em>. Les gens adorent aider."},
+   {t:"« Salut ! Je vends des chaussures de ski en ligne avec un scan 3D du pied. Je peux te montrer ? »",clip:"m00_froid",good:false,why:"Tu as ouvert en <em>vendant</em>. Elle se ferme tout de suite : maintenant, elle se méfie de tout ce que tu vas dire. L'auteur conseille de garder ça <em>décontracté</em> : dire qui tu es, que tu essaies de régler un problème (pas de vendre), et <em>demander de l'aide</em>. Les gens adorent aider."},
+   {t:"« Bonjour, je réalise une étude de marché. Je peux vous faire remplir un questionnaire de quinze questions ? »",clip:"m00_froid",good:false,why:"Le mot <em>étude de marché</em> et un <em>questionnaire</em> rendent tout formel : elle répondra vite et poliment, sans rien d'honnête. L'auteur conseille de garder ça <em>décontracté</em> : dire qui tu es, que tu essaies de régler un problème (pas de vendre), et <em>demander de l'aide</em>. Les gens adorent aider."}]},
+ {q:"Marc t'accorde cinq minutes. Ta première question ?",choices:[
    {t:"« J'ai une idée : des chaussures de ski vendues en ligne, avec un scan 3D du pied fait à la maison. T'en penses quoi ? »",clip:"m02_compliment",good:false,
     why:"Tu as ouvert en <em>présentant ton idée</em>. Résultat : un <em>compliment</em>. Le livre le dit : dès que tu pitches, les gens deviennent polis et tu n'apprends plus rien."},
    {t:"« Tu skies beaucoup ? Raconte-moi un peu ta saison. »",clip:"m03_saison",good:true,f:"vie",
@@ -147,6 +152,7 @@ SCEN.nexus={name:"NexusLab",emoji:"💻",who:"Nadia",elle:true,poster:"videos/na
  card:"Logiciels sur mesure pour les commerçants",
  intro:"Ton équipe NexusLab crée des logiciels sur mesure pour les commerces. Nadia tient une boulangerie tea-room à Sion. Choisis ce que tu lui dis… et essaie de repartir avec",
  clips:{
+ n00_froid:"Ah… je n'achète rien, hein. Bon, j'ai deux minutes, mais faites vite.",
  n01_intro:"Bonjour ! Vous êtes de NexusLab ? Allez-y, j'ai cinq minutes avant le rush de midi.",
  n02_compliment:"Ah, c'est super ce que vous faites ! Les jeunes et l'informatique, c'est l'avenir.",
  n03_vie:"Je commence à cinq heures. Fournée, vitrine, caisse, commandes… et le soir, la paperasse.",
@@ -169,7 +175,11 @@ SCEN.nexus={name:"NexusLab",emoji:"💻",who:"Nadia",elle:true,poster:"videos/na
  n20_argent:"C'est d'accord. Si ça me rend mes dimanches, on lance le projet ensemble dès aujourd'hui.",
  n21_bateau:"Écoutez, c'est intéressant, mais je vais réfléchir. Envoyez-moi un e-mail, je vous recontacte."},
  steps:[
- {q:"Nadia t'accorde cinq minutes. Tu commences comment ?",choices:[
+ {q:"Tu entres dans la boulangerie de Nadia. Elle ne te connaît pas. Comment tu l'abordes ?",choices:[
+   {t:"« Bonjour ! Je suis étudiant et je fais partie de NexusLab. On essaie de comprendre comment les commerçants s'organisent au quotidien. Vous auriez cinq minutes pour m'aider ? »",clip:"n01_intro",good:true,f:"accroche",why:"Tu as abordé la personne <em>simplement</em>, comme une conversation, en demandant de l'aide. Elle accepte volontiers. L'auteur conseille de garder ça <em>décontracté</em> : dire qui tu es, que tu essaies de régler un problème (pas de vendre), et <em>demander de l'aide</em>. Les gens adorent aider."},
+   {t:"« Bonjour, NexusLab, on développe des logiciels sur mesure pour les commerces. Je peux vous présenter notre offre ? »",clip:"n00_froid",good:false,why:"Tu as ouvert en <em>vendant</em>. Elle se ferme tout de suite : maintenant, elle se méfie de tout ce que tu vas dire. L'auteur conseille de garder ça <em>décontracté</em> : dire qui tu es, que tu essaies de régler un problème (pas de vendre), et <em>demander de l'aide</em>. Les gens adorent aider."},
+   {t:"« Bonjour, je réalise une étude de marché. Puis-je vous faire passer un questionnaire de quinze questions ? »",clip:"n00_froid",good:false,why:"Le mot <em>étude de marché</em> et un <em>questionnaire</em> rendent tout formel : elle répondra vite et poliment, sans rien d'honnête. L'auteur conseille de garder ça <em>décontracté</em> : dire qui tu es, que tu essaies de régler un problème (pas de vendre), et <em>demander de l'aide</em>. Les gens adorent aider."}]},
+ {q:"Nadia t'accorde cinq minutes. Ta première question ?",choices:[
    {t:"« Chez NexusLab, on crée des logiciels sur mesure pour les commerces. Ça vous intéresserait ? »",clip:"n02_compliment",good:false,
     why:"Tu as ouvert en <em>présentant ton offre</em>. Résultat : un <em>compliment</em> poli. Dès que tu pitches, tu n'apprends plus rien."},
    {t:"« Comment se passe une journée type, ici ? »",clip:"n03_vie",good:true,f:"vie",
@@ -217,6 +227,7 @@ SCEN.alpin={name:"Échappement Alpin",emoji:"🚗",who:"Jean-Pierre",elle:false,
  card:"Journée en voitures anciennes dans les Alpes valaisannes",
  intro:"Ton équipe organise Échappement Alpin : une journée en voitures anciennes dans les Alpes valaisannes, avec un repas et une activité. Jean-Pierre a une voiture de 1972. Choisis ce que tu lui dis… et essaie de repartir avec",
  clips:{
+ e00_froid:"Hmm… vous vendez quelque chose ? Bon… allez-y, mais je n'ai pas toute la journée.",
  e01_intro:"Bonjour ! Vous venez pour ma voiture ? Entrez, je suis en train de la bichonner.",
  e02_compliment:"Oh, quelle belle idée ! Les voitures, la montagne, un bon repas… bravo !",
  e03_vie:"Elle a cinquante ans. Je la sors une dizaine de fois par an, surtout dans les cols.",
@@ -239,7 +250,11 @@ SCEN.alpin={name:"Échappement Alpin",emoji:"🚗",who:"Jean-Pierre",elle:false,
  e20_argent:"Allez, c'est d'accord. Réservez-moi deux places, pour moi et ma femme.",
  e21_bateau:"Écoutez, c'est sympathique, mais je vais réfléchir. Laissez-moi votre carte, je vous recontacte."},
  steps:[
- {q:"Jean-Pierre t'ouvre son garage. Tu commences comment ?",choices:[
+ {q:"Tu passes devant le garage de Jean-Pierre, il astique sa voiture. Il ne te connaît pas. Comment tu l'abordes ?",choices:[
+   {t:"« Bonjour ! Magnifique, votre voiture. Je suis étudiant, on s'intéresse aux passionnés de voitures anciennes en Valais. Vous auriez cinq minutes pour m'aider à comprendre comment vous vivez votre passion ? »",clip:"e01_intro",good:true,f:"accroche",why:"Tu as abordé la personne <em>simplement</em>, comme une conversation, en demandant de l'aide. Elle accepte volontiers. L'auteur conseille de garder ça <em>décontracté</em> : dire qui tu es, que tu essaies de régler un problème (pas de vendre), et <em>demander de l'aide</em>. Les gens adorent aider."},
+   {t:"« Bonjour ! J'organise Échappement Alpin, une sortie en voitures anciennes. Je peux vous donner un flyer ? »",clip:"e00_froid",good:false,why:"Tu as ouvert en <em>vendant</em>. Elle se ferme tout de suite : maintenant, elle se méfie de tout ce que tu vas dire. L'auteur conseille de garder ça <em>décontracté</em> : dire qui tu es, que tu essaies de régler un problème (pas de vendre), et <em>demander de l'aide</em>. Les gens adorent aider."},
+   {t:"« Bonjour, je réalise une étude de marché. Puis-je vous faire passer un questionnaire de quinze questions ? »",clip:"e00_froid",good:false,why:"Le mot <em>étude de marché</em> et un <em>questionnaire</em> rendent tout formel : elle répondra vite et poliment, sans rien d'honnête. L'auteur conseille de garder ça <em>décontracté</em> : dire qui tu es, que tu essaies de régler un problème (pas de vendre), et <em>demander de l'aide</em>. Les gens adorent aider."}]},
+ {q:"Jean-Pierre t'écoute. Ta première question ?",choices:[
    {t:"« Elle a quel âge, votre voiture ? Vous roulez souvent avec ? »",clip:"e03_vie",good:true,f:"vie",
     why:"Tu as commencé par <em>sa vie</em> et sa passion. Il s'ouvre tout de suite."},
    {t:"« C'est difficile de trouver des sorties sympas entre passionnés, non ? »",clip:"e04_oriente",good:false,
@@ -287,6 +302,7 @@ SCEN.valsens={name:"Valsens",emoji:"🌿",who:"Claire",elle:true,poster:"videos/
  card:"Parfums d'ambiance aux senteurs du Valais",
  intro:"Ton équipe Valsens crée des huiles essentielles et des diffuseurs aux senteurs du Valais, sur mesure pour les hôtels et les magasins. Claire dirige la réception d'un hôtel boutique à Crans-Montana. Choisis ce que tu lui dis… et essaie de repartir avec",
  clips:{
+ v00_froid:"Ah… un questionnaire ? Bon… allez-y, mais rapidement, s'il vous plaît.",
  v01_intro:"Bonjour, bienvenue ! Vous êtes de Valsens ? Asseyez-vous, j'ai quelques minutes.",
  v02_compliment:"Oh, c'est ravissant comme idée ! Le Valais en bouteille, c'est poétique. Bravo !",
  v03_vie:"Ils parlent de la vue, du calme… Beaucoup sont étrangers, ils cherchent l'authentique.",
@@ -309,7 +325,11 @@ SCEN.valsens={name:"Valsens",emoji:"🌿",who:"Claire",elle:true,poster:"videos/
  v20_argent:"D'accord. Préparez-moi une offre pour le hall et le spa, je la valide dès réception.",
  v21_bateau:"Écoutez, c'est charmant, mais je vais réfléchir. Envoyez-moi une brochure, je vous recontacte."},
  steps:[
- {q:"Claire t'accueille à la réception. Tu commences comment ?",choices:[
+ {q:"Tu arrives à la réception de l'hôtel. Claire ne te connaît pas. Comment tu l'abordes ?",choices:[
+   {t:"« Bonjour ! Je suis étudiant et je fais partie de Valsens. On essaie de comprendre ce qui fait l'ambiance d'un hôtel pour les clients. Vous auriez cinq minutes pour m'aider ? »",clip:"v01_intro",good:true,f:"accroche",why:"Tu as abordé la personne <em>simplement</em>, comme une conversation, en demandant de l'aide. Elle accepte volontiers. L'auteur conseille de garder ça <em>décontracté</em> : dire qui tu es, que tu essaies de régler un problème (pas de vendre), et <em>demander de l'aide</em>. Les gens adorent aider."},
+   {t:"« Bonjour, Valsens, nous créons des parfums d'ambiance pour hôtels. Je peux vous présenter notre catalogue ? »",clip:"v00_froid",good:false,why:"Tu as ouvert en <em>vendant</em>. Elle se ferme tout de suite : maintenant, elle se méfie de tout ce que tu vas dire. L'auteur conseille de garder ça <em>décontracté</em> : dire qui tu es, que tu essaies de régler un problème (pas de vendre), et <em>demander de l'aide</em>. Les gens adorent aider."},
+   {t:"« Bonjour, je réalise une étude de marché. Puis-je vous faire passer un questionnaire de quinze questions ? »",clip:"v00_froid",good:false,why:"Le mot <em>étude de marché</em> et un <em>questionnaire</em> rendent tout formel : elle répondra vite et poliment, sans rien d'honnête. L'auteur conseille de garder ça <em>décontracté</em> : dire qui tu es, que tu essaies de régler un problème (pas de vendre), et <em>demander de l'aide</em>. Les gens adorent aider."}]},
+ {q:"Claire t'écoute. Ta première question ?",choices:[
    {t:"« C'est important pour vous, l'odeur de votre hôtel, non ? »",clip:"v04_oriente",good:false,
     why:"Question <em>orientée</em> : impossible de répondre non. Elle acquiesce, et tu n'apprends rien."},
    {t:"« Qu'est-ce que vos clients disent en arrivant à l'hôtel ? »",clip:"v03_vie",good:true,f:"vie",
@@ -388,7 +408,7 @@ function home(k){
 }
 function choose(){
  const T=S.steps[step];dots();
- showOv(`<div class="kicker">${step+1} / 6</div><div class="q">${T.q}</div>
+ showOv(`<div class="kicker">${step+1} / 7</div><div class="q">${T.q}</div>
  <div class="choices">${(T.final?T.choices.map((c,i)=>Object.assign({},c,{i})):shuffle(T.choices)).map((c,k)=>`<button class="choice" data-a="pick" data-i="${c.i}" data-k="${k+1}"><span class="k">${k+1}</span>${c.t}</button>`).join("")}</div>`);
 }
 function pick(i){
@@ -396,13 +416,13 @@ function pick(i){
  if(!T.final){path.push(c);play(c.clip,()=>{step++;choose();});return;}
  const f=new Set(path.filter(p=>p.good).map(p=>p.f)), g=f.size, pain=f.has("douleur");
  let ok=false;
- if(c.cur===0||c.cur===1)ok=pain&&g>=3;
- else if(c.cur===2)ok=pain&&f.has("essaye")&&g>=4;
+ if(c.cur===0||c.cur===1)ok=pain&&g>=4;
+ else if(c.cur===2)ok=pain&&f.has("essaye")&&g>=5;
  const clip=c.cur===null?S.aucourant:(ok?S.money[c.cur]:S.bateau);
  play(clip,()=>end(c,pain,ok,g));
 }
 function end(c,pain,win,g){
- step=6;dots();
+ step=7;dots();
  const W=S.who,son=S.elle?"son":"son",il=S.elle?"elle":"il",Il=S.elle?"Elle":"Il";
  let tag,lesson;
  if(win){tag=`<div class="tag win">🏆 Tu repars avec un engagement !</div>`;
@@ -411,18 +431,18 @@ function end(c,pain,win,g){
   lesson=`« Je vous tiens au courant », ce n'est <em>pas un engagement</em>. ${pain?"Tu avais trouvé son problème… mais tu n'as rien demandé de concret. Le livre le dit : la seule vraie erreur, c'est de ne rien demander.":"Et tu n'as jamais vraiment trouvé son problème."}`;}
  else{tag=`<div class="tag ko">💨 « Je vous recontacte »… la phrase bateau</div>`;
   lesson=c.cur===2&&pain?`Demander de l'argent, c'est l'engagement le plus fort : il faut avoir prouvé qu'${il} <em>${S.essaye.replace(/^(il|elle) /,"")}</em>. Tu n'es pas allé assez loin.`:`Tu as demandé un engagement, mais ${W} ne voit pas <em>pourquoi</em> ${il} le donnerait : tu n'as pas assez creusé <em>son vrai problème</em>.`;}
- const recap=path.map((p,i)=>`<div class="rc ${p.good?"ok":"ko"}"><b>${p.good?"✅":"❌"} Étape ${i+1}</b><span>${p.t}</span><small>${p.why}</small></div>`).join("");
+ const recap=path.map((p,i)=>`<div class="rc ${p.good?"ok":"ko"}"><b>${p.good?"✅":"❌"} ${i?"Étape "+i:"Approche"}</b><span>${p.t}</span><small>${p.why}</small></div>`).join("");
  showOv(`<div class="verdict">${tag}<div class="lesson">${lesson}</div>
- <p class="sub">Bonnes questions : <b style="color:#F9C74F">${g} / 5</b></p>
+ <p class="sub">Bons choix : <b style="color:#F9C74F">${g} / 6</b></p>
  <div class="recap">${recap}</div>
  <div class="money">${MONEY.map((m,k)=>`<div class="${win&&c.cur===k?"got":""}"><b>${m[0]}</b>${m[1]}</div>`).join("")}</div>
- <p class="sub">Parle de <b>sa vie</b>, demande <b>le passé</b>, cherche <b>ce qui a déjà été essayé</b>… et finis par un <b>engagement</b>.</p>
+ <p class="sub">Aborde la personne <b>simplement</b>, parle de <b>sa vie</b>, demande <b>le passé</b>, cherche <b>ce qui a déjà été essayé</b>… et finis par un <b>engagement</b>.</p>
  <div class="row"><button class="btn" data-a="again">🔁 Rejouer</button><button class="btn alt" data-a="menu">← Changer de projet</button></div></div>`);
 }
 let cur="ski";
 document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;b.blur();const a=b.dataset.a;
  if(a==="scen"){cur=b.dataset.s;home(cur);}
- else if(a==="start")play(S.start,choose);else if(a==="pick")pick(+b.dataset.i);else if(a==="again")home(cur);else if(a==="menu")menu();});
+ else if(a==="start")choose();else if(a==="pick")pick(+b.dataset.i);else if(a==="again")home(cur);else if(a==="menu")menu();});
 document.addEventListener("keydown",e=>{
  if(onEnd&&(e.key==="ArrowRight"||e.key===" ")){e.preventDefault();vid.pause();finish();return;}
  const n=parseInt(e.key,10);const btn=n?document.querySelector(`.overlay.show [data-a="pick"][data-k="${n}"],.overlay.show [data-a="scen"]:nth-child(${n})`):null;
