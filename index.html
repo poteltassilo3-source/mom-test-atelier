@@ -1,324 +1,192 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Le client menteur 🤥 · The Mom Test</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A4%A5%3C/text%3E%3C/svg%3E">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Repars avec un engagement · The Mom Test</title>
 <style>
-:root{--navy:#2F3C7E;--coral:#F96167;--bg:#FFF8F3;--red:#E53935;--blue:#1E88E5;--green:#43A047;--ok:#2EB872;--ko:#F96167}
+:root{--navy:#2F3C7E;--coral:#F96167;--gold:#F9C74F;--ok:#2EB872;--bg:#0E1230}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%}
-body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--navy);overflow:hidden;font-size:clamp(14px,1.2vw,24px);user-select:none}
+html,body{height:100%;background:var(--bg);color:#fff;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;overflow:hidden}
 button{font-family:inherit;cursor:pointer;border:none}
-#app{height:100vh;display:flex;flex-direction:column}
-
-/* Score */
-.scores{display:flex;justify-content:center;gap:2.5em;padding:1em 1em .4em}
-.sc{display:flex;flex-direction:column;align-items:center;gap:.2em;transition:transform .3s}
-.sc .ball{width:4.2em;height:4.2em;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:1.6em;font-weight:900;box-shadow:0 6px 16px rgba(0,0,0,.18);border:5px solid #fff}
-.sc .nm{font-weight:900;font-size:1.1em}
-.sc.cur{transform:scale(1.18)}
-.sc.cur .ball{animation:glow 1.2s infinite}
-@keyframes glow{50%{box-shadow:0 0 0 10px rgba(249,97,103,.3)}}
-.pop{animation:popn .5s}
-@keyframes popn{40%{transform:scale(1.5)}}
-
-/* Corner */
-.reset{position:fixed;top:.8em;right:1em;background:transparent;color:#b3b7cf;font-size:.85em;font-weight:600;padding:.3em .6em;border-radius:.5em;z-index:5}
-.reset:hover{color:var(--navy);background:#fff}
-
-main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:1em 2em 2em;gap:1.2em;position:relative}
-.screen{display:flex;flex-direction:column;align-items:center;gap:1.1em;animation:enter .5s cubic-bezier(.3,1.4,.5,1)}
-@keyframes enter{from{opacity:0;transform:scale(.9) translateY(20px)}to{opacity:1;transform:none}}
-
-h1{font-size:5.2em;font-weight:900;line-height:1;color:var(--navy)}
-.sub{font-size:2.2em;font-weight:800;color:var(--coral);max-width:22em;line-height:1.2}
-.big-emoji{font-size:11em;line-height:1;animation:bob 2s ease-in-out infinite}
-@keyframes bob{50%{transform:translateY(-14px) rotate(-4deg)}}
-.idea-title{font-size:4.2em;font-weight:900;color:var(--navy);line-height:1.05}
-
-.btn{font-weight:900;border-radius:1em;transition:transform .12s,box-shadow .2s;color:#fff}
-.btn:hover{transform:translateY(-3px) scale(1.03)}
-.btn:active{transform:scale(.97)}
-.play{background:var(--coral);font-size:3em;padding:.45em 2.2em;box-shadow:0 10px 0 #c8434a,0 16px 30px rgba(249,97,103,.4)}
-.next{background:var(--navy);font-size:2em;padding:.5em 1.8em;box-shadow:0 8px 0 #1c2554}
-.ghost{background:#fff;color:var(--navy);font-size:1.4em;padding:.55em 1.4em;box-shadow:0 5px 0 #d7daea}
-
-.teams-home{display:flex;gap:1.5em;margin:.4em 0}
-.tchip{font-size:1.8em;font-weight:900;color:#fff;padding:.4em 1.2em;border-radius:99px;box-shadow:0 6px 0 rgba(0,0,0,.15)}
-
-/* Tours */
-.who{font-size:3.6em;font-weight:900;line-height:1.1}
-.who span{color:#fff;padding:.05em .45em;border-radius:.3em;display:inline-block}
-.turnno{font-size:1.3em;font-weight:800;color:#9aa0c3}
-.choices{display:flex;gap:2em;margin-top:.4em}
-.choice{width:11em;height:6.5em;font-size:2.6em;border-radius:.6em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1em;line-height:1.05}
-.choice .e{font-size:1.5em}
-.good{background:var(--ok);box-shadow:0 10px 0 #1f8a54}
-.bad{background:var(--ko);box-shadow:0 10px 0 #c8434a}
-.hint{position:fixed;bottom:.9em;left:0;right:0;text-align:center;color:#9aa0c3;font-weight:700;font-size:1.15em}
-.hint b{color:var(--ok)} .hint i{color:var(--ko);font-style:normal;font-weight:700}
-
-.result{display:flex;flex-direction:column;align-items:center;gap:.6em;max-width:44em}
-.result .tag{font-size:2.2em;font-weight:900;color:#fff;padding:.25em 1em;border-radius:99px}
-.bubble{background:#fff;border-radius:1.2em;padding:.7em 1.1em;font-size:3.6em;font-weight:900;line-height:1.15;box-shadow:0 12px 30px rgba(47,60,126,.15);position:relative}
-.bubble.clue{color:var(--navy);border:6px solid var(--ok)}
-.bubble.polite{color:var(--coral);border:6px solid var(--coral)}
-.bar{width:22em;height:10px;background:#ecebf3;border-radius:10px;overflow:hidden;margin-top:.6em}
-.bar div{height:100%;background:var(--navy);width:100%}
-.shake{animation:shake .5s}
-@keyframes shake{20%,60%{transform:translateX(-14px)}40%,80%{transform:translateX(14px)}}
-
-/* Vote */
-.vrows{display:flex;gap:2em}
-.vcol{background:#fff;border-radius:1.2em;padding:1em 1.2em;display:flex;flex-direction:column;align-items:center;gap:.7em;box-shadow:0 8px 24px rgba(47,60,126,.1);border-top:12px solid}
-.vcol .tn{font-size:2em;font-weight:900}
-.vbtns{display:flex;gap:.7em}
-.vb{font-size:2em;padding:.5em .8em;border-radius:.6em;background:#f0f1f8;color:var(--navy);border:5px solid transparent}
-.vb.on.yes{background:var(--ok);color:#fff}
-.vb.on.no{background:var(--ko);color:#fff}
-.vb.on{transform:scale(1.08)}
-
-/* Révélation */
-.secret{background:#fff;border-radius:1.2em;padding:.8em 1.2em;font-size:3em;font-weight:800;line-height:1.2;max-width:24em;box-shadow:0 12px 30px rgba(47,60,126,.15)}
-.answer{font-size:5em;font-weight:900}
-.answer.yes{color:var(--ok)} .answer.no{color:var(--ko)}
-.wins{display:flex;gap:1.2em}
-.win{font-size:1.6em;font-weight:900;color:#fff;padding:.35em 1em;border-radius:99px}
-.win.lose{opacity:.35}
-
-/* Podium */
-.podium{display:flex;align-items:flex-end;gap:1.4em;height:42vh}
-.pcol{display:flex;flex-direction:column;align-items:center;width:11em}
-.pcol .pn{font-size:2em;font-weight:900;opacity:0;transition:opacity .4s .6s}
-.pcol .pp{font-size:1.6em;font-weight:800;opacity:0;transition:opacity .4s .6s;margin-bottom:.2em}
-.pcol.show .pn,.pcol.show .pp{opacity:1}
-.pbar{width:100%;height:0;border-radius:.8em .8em 0 0;display:grid;place-items:start center;padding-top:.3em;font-size:3.4em;transition:height 1s cubic-bezier(.3,1.3,.5,1)}
-.final{font-size:2.3em;font-weight:900;color:var(--navy);background:#fff;padding:.4em 1em;border-radius:1em;box-shadow:0 8px 24px rgba(47,60,126,.12)}
-.final b{color:var(--coral)}
-.row{display:flex;gap:1em;align-items:center;flex-wrap:wrap;justify-content:center}
-
-.modal{position:fixed;inset:0;background:rgba(47,60,126,.55);display:grid;place-items:center;z-index:20}
-.modal>div{background:#fff;border-radius:1.4em;padding:1.4em 2em;display:flex;flex-direction:column;gap:1em;align-items:center}
-.modal h2{font-size:2.2em}
-#confetti{position:fixed;inset:0;pointer-events:none;z-index:30}
+#stage{position:fixed;inset:0;display:grid;place-items:center;background:#000}
+video,#poster{width:100%;height:100%;object-fit:contain;background:#000}
+#poster{display:none}
+#bubble{position:absolute;left:50%;bottom:8%;transform:translateX(-50%);max-width:70%;background:#fff;color:var(--navy);font-size:clamp(18px,2.4vw,38px);font-weight:800;padding:.6em 1em;border-radius:1em;box-shadow:0 10px 40px rgba(0,0,0,.4);display:none;text-align:center}
+#hud{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:14px 22px;z-index:5;background:linear-gradient(rgba(0,0,0,.55),transparent);pointer-events:none}
+#hud .t{font-weight:900;font-size:clamp(14px,1.3vw,22px);letter-spacing:.02em}
+#hud .t b{color:var(--gold)}
+.dots{display:flex;gap:8px}
+.dots i{width:14px;height:14px;border-radius:50%;background:rgba(255,255,255,.25)}
+.dots i.on{background:var(--gold)}
+#skip{position:fixed;bottom:18px;right:22px;z-index:6;background:rgba(255,255,255,.15);color:#fff;font-weight:700;padding:.5em 1em;border-radius:99px;font-size:14px;display:none}
+.overlay{position:fixed;inset:0;z-index:10;display:none;flex-direction:column;align-items:center;justify-content:center;gap:2.2vh;padding:4vh 4vw;background:rgba(10,14,40,.82);backdrop-filter:blur(6px);animation:fade .35s}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.overlay.show{display:flex}
+.kicker{color:var(--gold);font-weight:900;font-size:clamp(14px,1.4vw,24px);text-transform:uppercase;letter-spacing:.12em}
+.q{font-size:clamp(24px,3.2vw,56px);font-weight:900;text-align:center;max-width:22em;line-height:1.15}
+.choices{display:grid;gap:1.6vh;width:min(1100px,92vw)}
+.choice{display:flex;align-items:center;gap:1em;text-align:left;background:#fff;color:var(--navy);font-size:clamp(16px,1.9vw,32px);font-weight:800;padding:.7em 1em;border-radius:.8em;box-shadow:0 6px 0 rgba(0,0,0,.25);transition:transform .12s}
+.choice:hover{transform:translateY(-3px) scale(1.01)}
+.choice .k{flex:none;width:1.8em;height:1.8em;border-radius:50%;display:grid;place-items:center;background:var(--coral);color:#fff;font-size:.85em}
+.team{font-size:clamp(14px,1.3vw,22px);font-weight:800;color:#cfd3ef}
+.team span{padding:.1em .6em;border-radius:99px;color:#fff}
+.verdict{display:flex;flex-direction:column;align-items:center;gap:1.6vh;max-width:1000px;text-align:center}
+.tag{font-weight:900;font-size:clamp(18px,2vw,34px);padding:.3em 1em;border-radius:99px}
+.tag.ko{background:var(--coral)}.tag.ok{background:var(--ok)}.tag.win{background:var(--gold);color:var(--navy)}
+.lesson{font-size:clamp(20px,2.6vw,44px);font-weight:800;line-height:1.25}
+.lesson em{font-style:normal;color:var(--gold)}
+.btn{background:var(--coral);color:#fff;font-weight:900;font-size:clamp(16px,1.8vw,30px);padding:.6em 1.8em;border-radius:.8em;box-shadow:0 6px 0 #c8434a}
+.btn.alt{background:#fff;color:var(--navy);box-shadow:0 6px 0 #c9cde3}
+.row{display:flex;gap:1em;flex-wrap:wrap;justify-content:center}
+.money{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2em;width:min(1000px,90vw)}
+.money div{background:#fff;color:var(--navy);border-radius:1em;padding:1em;font-weight:800;font-size:clamp(14px,1.5vw,24px)}
+.money div b{display:block;font-size:1.6em;color:var(--coral)}
+.money div.got{outline:6px solid var(--gold)}
+h1{font-size:clamp(34px,5.5vw,96px);font-weight:900;line-height:1}
+.sub{font-size:clamp(16px,1.8vw,30px);color:#cfd3ef;max-width:30em;text-align:center;line-height:1.35}
+.teams{display:flex;gap:1em}
+.teams span{font-weight:900;padding:.4em 1.2em;border-radius:99px;font-size:clamp(14px,1.5vw,26px)}
 </style>
 </head>
 <body>
-<div id="app">
-  <div class="scores" id="scores"></div>
-  <button class="reset" data-act="reset">↺ Nouvelle partie</button>
-  <main id="main"></main>
+<div id="stage">
+  <video id="vid" playsinline preload="auto"></video>
+  <img id="poster" alt="Marc dans le magasin de ski" src="videos/marc.jpg">
+  <div id="bubble"></div>
 </div>
-<canvas id="confetti"></canvas>
+<div id="hud"><div class="t">The Mom Test · <b>Repars avec un engagement</b></div><div class="dots" id="dots"><i></i><i></i><i></i></div></div>
+<button id="skip" title="Passer (flèche droite)">Passer ▶</button>
+<div class="overlay" id="ov"></div>
 
 <script>
 (function(){
 "use strict";
-
-/* ---------- Données ---------- */
-const TEAMS=[{nm:"Rouge",c:"#E53935",s:"#b71c1c"},{nm:"Bleu",c:"#1E88E5",s:"#1259a0"},{nm:"Vert",c:"#43A047",s:"#2c6e2f"}];
-const IDEAS=[
-  {emoji:"📱",title:"Une appli pour réviser",answer:"NON",
-   clues:["Il révise toujours avec ses amis à la bibliothèque. 📚","À son dernier examen, il a eu une très bonne note. 🎉","Il n’a jamais téléchargé d’appli pour réviser. 🚫📱"],
-   secret:"En vrai, il révise déjà avec ses amis et n’a jamais eu besoin d’une appli."},
-  {emoji:"🥐",title:"Un food truck de petit-déj devant l’école",answer:"NON",
-   clues:["Ce matin, il a mangé des tartines à la maison. 🍞","Il prend toujours son petit-déj chez lui avant de partir. 🏠","Il n’a jamais acheté de petit-déj sur le chemin de l’école. 🚫🥐"],
-   secret:"En vrai, il mange toujours à la maison et n’achète jamais rien le matin."},
-  {emoji:"🚲",title:"La réparation de vélos à domicile",answer:"OUI",
-   clues:["Le mois passé, son vélo est resté cassé 2 semaines. 😩","Il a pris le bus pendant 10 jours en attendant. 🚌","La réparation lui a coûté 90 CHF et une demi-journée de congé. 💸"],
-   secret:"En vrai, son vélo casse souvent et ça lui a déjà coûté du temps et de l’argent."},
-  {emoji:"🏠",title:"Une plateforme pour trouver un colocataire",answer:"OUI",
-   clues:["Il a cherché une coloc pendant 2 mois. 🗓️","Il a envoyé plus de 40 messages, souvent sans réponse. 📨","En attendant, il a dormi 3 semaines chez son cousin. 🛋️"],
-   secret:"En vrai, il a galéré pendant 2 mois pour trouver une coloc."}
+const TEAMS=[{nm:"Rouge",c:"#E53935"},{nm:"Bleu",c:"#1E88E5"},{nm:"Vert",c:"#43A047"}];
+const CLIPS={
+ "01_intro":"Salut ! C'est quoi ton projet ?",
+ "02_compliment":"Trop bien, j'adore ton idée !",
+ "03_flou":"Euh ouais, sûrement… Les gens aiment bien acheter en ligne, non ?",
+ "04_vecu":"Oh là… J'ai fait trois magasins, deux heures d'essayage, et elles me font quand même mal.",
+ "05_prix":"Combien ? Euh… je sais pas, cinquante francs ? Peut-être…",
+ "06_avis":"Le scan à la maison ? Ouais, pourquoi pas, ça a l'air cool.",
+ "07_probleme":"Franchement ? Je rentre à midi tellement j'ai mal, et j'ai déjà payé cent vingt francs de réglages.",
+ "08_auCourant":"Ok, tiens-moi au courant.",
+ "09_temps":"Tester ton scan samedi ? Ok, je passe à dix heures !",
+ "10_contact":"Bien sûr, je t'envoie le numéro du président de mon club de ski.",
+ "11_argent":"Allez, si ça règle mes pieds, je mets cinquante francs d'acompte."
+};
+// Étapes de l'histoire
+const STEPS=[
+ {kicker:"Choix 1 / 3",q:"Marc te demande ton projet. Tu lui dis quoi ?",choices:[
+   {t:"« Je vends des chaussures de ski en ligne avec un scan du pied. Tu achèterais ? »",clip:"02_compliment",ok:false,
+    lesson:"Un <em>compliment</em>, c'est gentil… mais ça ne t'apprend rien. Tu as parlé de <em>ton idée</em>, pas de <em>sa vie</em>."},
+   {t:"« Tu penses que ça intéresserait les gens ? »",clip:"03_flou",ok:false,
+    lesson:"Réponse <em>floue</em> sur le futur. Il devine pour les autres : aucune info fiable."},
+   {t:"« Raconte-moi comment tu as acheté tes dernières chaussures de ski. »",clip:"04_vecu",ok:true,
+    lesson:"Bien joué ! Tu demandes un <em>fait passé</em> sur <em>sa vie</em> : tu découvres un vrai problème."}]},
+ {kicker:"Choix 2 / 3",q:"Il a mal aux pieds. Tu creuses comment ?",choices:[
+   {t:"« Tu paierais combien pour éviter ça ? »",clip:"05_prix",ok:false,
+    lesson:"Un prix <em>hypothétique</em>, c'est un chiffre au hasard. Demande plutôt ce qu'il a <em>déjà payé</em>."},
+   {t:"« Et ces douleurs, ça a changé quoi sur ta saison ? »",clip:"07_probleme",ok:true,
+    lesson:"Top ! Tu mesures <em>l'impact réel</em> : il rentre à midi et a déjà dépensé 120 CHF. Le problème est sérieux."},
+   {t:"« Tu crois que le scan à la maison, ça marcherait ? »",clip:"06_avis",ok:false,
+    lesson:"Tu lui demandes son <em>avis sur ton idée</em> : il reste poli. Ramène la discussion à ce qu'il vit."}]},
+ {kicker:"Choix 3 / 3 · Le moment clé",q:"Comment tu termines la discussion ?",final:true,choices:[
+   {t:"« Super, merci ! Je te tiens au courant ? »",clip:"08_auCourant",cur:null,
+    lesson:"« Tiens-moi au courant » n'est <em>pas un engagement</em>. Marc t'a déjà oublié : la discussion est perdue."},
+   {t:"« Tu viens tester notre scan samedi ? »",clip:"09_temps",cur:0,
+    lesson:"Marc donne de son <em>temps</em> : un vrai engagement !"},
+   {t:"« Tu me présenterais au président de ton club de ski ? »",clip:"10_contact",cur:1,
+    lesson:"Marc met sa <em>réputation</em> en jeu : un vrai engagement !"},
+   {t:"« Tu réserves une paire avec 50 CHF d'acompte ? »",clip:"11_argent",cur:2,
+    lesson:"Marc sort son <em>argent</em> : l'engagement le plus fort !"}]}
 ];
-const POLITE=["Super idée, j’adore ! 😍","Oh oui, je l’achèterais ! 🤩","Trop bien, c’est génial ! 🥰"];
-const ROUNDS=3, TURNS=ROUNDS*TEAMS.length;
-
-/* ---------- État ---------- */
-const KEY="client-menteur-v1";
-function fresh(){return {screen:"home",scores:[0,0,0],idea:null,used:[],turn:0,clues:0,result:null,votes:[null,null,null],awarded:false};}
-let S;
-try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY))||{});}catch(e){S=fresh();}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+const MONEY=[["⏱","Du temps"],["🤝","De la réputation"],["💰","De l'argent"]];
 
 const $=s=>document.querySelector(s);
-const curTeam=()=>S.turn%TEAMS.length;
+const vid=$("#vid"),poster=$("#poster"),bubble=$("#bubble"),ov=$("#ov"),skip=$("#skip");
+let step=0,turn=0,errors=0,onEnd=null,fallbackTimer=null;
 
-/* ---------- Sons ---------- */
-let AC=null;
-function ac(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();}catch(e){AC=null;}return AC;}
-function tone(f,t,d,type="triangle",v=.25,f2){const a=ac();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,a.currentTime+t);if(f2)o.frequency.linearRampToValueAtTime(f2,a.currentTime+t+d);g.gain.setValueAtTime(0,a.currentTime+t);g.gain.linearRampToValueAtTime(v,a.currentTime+t+.02);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+t+d);o.connect(g);g.connect(a.destination);o.start(a.currentTime+t);o.stop(a.currentTime+t+d+.05);}
-const sHappy=()=>[523,659,784,1047].forEach((f,k)=>tone(f,k*.09,.3,"triangle",.3));
-const sBof=()=>{tone(392,0,.35,"sawtooth",.12,370);tone(330,.35,.7,"sawtooth",.12,260);};
-const sClick=()=>tone(700,0,.07,"sine",.15);
-const sFanfare=()=>[392,523,659,784,659,784,1047].forEach((f,k)=>tone(f,k*.13,.35,"triangle",.28));
+function teamTag(){const t=TEAMS[turn%3];return `<div class="team">C'est à l'équipe <span style="background:${t.c}">${t.nm}</span> de choisir</div>`;}
+function dots(){document.querySelectorAll("#dots i").forEach((d,i)=>d.classList.toggle("on",i<step));}
+function hideOv(){ov.classList.remove("show");ov.innerHTML="";}
+function showOv(html){ov.innerHTML=html;ov.classList.add("show");}
 
-/* ---------- Scores ---------- */
-function renderScores(){
-  const show=S.screen!=="home";
-  $("#scores").style.visibility=show?"visible":"hidden";
-  $("#scores").innerHTML=TEAMS.map((t,i)=>`<div class="sc ${S.screen==="turn"&&!S.result&&curTeam()===i?"cur":""}" id="sc${i}"><div class="ball" style="background:${t.c}">${S.scores[i]}</div><div class="nm" style="color:${t.c}">${t.nm}</div></div>`).join("");
+function play(code,then){
+ hideOv();clearTimeout(fallbackTimer);onEnd=then;skip.style.display="block";
+ bubble.style.display="none";
+ vid.style.display="block";poster.style.display="none";
+ vid.src="videos/"+code+".mp4";
+ vid.onerror=()=>fallback(code);
+ const p=vid.play();if(p)p.catch(()=>fallback(code));
 }
-function addPoints(i,p){S.scores[i]+=p;save();renderScores();const b=$("#sc"+i+" .ball");if(b){b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop");}}
-
-/* ---------- Écrans ---------- */
-const teamSpan=i=>`<span style="background:${TEAMS[i].c}">${TEAMS[i].nm.toUpperCase()}</span>`;
-const V={
-home:()=>`<div class="screen">
-  <h1>Le client menteur 🤥</h1>
-  <div class="sub">Posez des questions sur sa vie, pas sur votre idée !</div>
-  <div class="teams-home">${TEAMS.map(t=>`<div class="tchip" style="background:${t.c}">${t.nm}</div>`).join("")}</div>
-  <button class="btn play" data-act="play">▶ Jouer</button></div>`,
-
-idea:()=>{const I=IDEAS[S.idea];return `<div class="screen">
-  <div class="big-emoji">${I.emoji}</div>
-  <div class="idea-title">${I.title}</div>
-  <div class="sub">Le client dit qu’il adore… mais est-ce vrai ? 🤔</div>
-  <button class="btn next" data-act="next">C’est parti ➜</button></div>`;},
-
-turn:()=>{
-  if(S.result){const r=S.result;return `<div class="screen result">
-    <div class="tag" style="background:${r.good?"var(--ok)":"var(--ko)"}">${r.good?"✅ +1 point pour "+TEAMS[r.team].nm+" !":"❌ 0 point… le client ment poliment"}</div>
-    <div class="bubble ${r.good?"clue":"polite"} ${r.good?"":"shake"}">${r.good?"🔎 ":""}${r.text}</div>
-    <div class="bar"><div id="rbar"></div></div>
-    <button class="btn ghost" data-act="next">Équipe suivante ➜</button></div>`;}
-  const t=curTeam(),round=Math.floor(S.turn/TEAMS.length)+1;
-  return `<div class="screen">
-    <div class="turnno">Tour ${round} / ${ROUNDS}</div>
-    <div class="who">C’est à l’équipe ${teamSpan(t)} de poser 1 question</div>
-    <div class="choices">
-      <button class="btn choice good" data-act="good"><span class="e">✅</span>Bonne question !</button>
-      <button class="btn choice bad" data-act="bad"><span class="e">❌</span>Mauvaise question…</button>
-    </div></div>
-    <div class="hint"><b>✅ sa vie, le passé</b> &nbsp;—&nbsp; <i>❌ ton idée, le futur</i></div>`;
-},
-
-vote:()=>`<div class="screen">
-  <div class="who" style="font-size:3.2em">Alors… le client a vraiment besoin de cette idée ? ${IDEAS[S.idea].emoji}</div>
-  <div class="vrows">${TEAMS.map((t,i)=>`<div class="vcol" style="border-color:${t.c}">
-    <div class="tn" style="color:${t.c}">${t.nm}</div>
-    <div class="vbtns"><button class="btn vb yes ${S.votes[i]==="OUI"?"on":""}" data-act="vote" data-t="${i}" data-v="OUI">👍 OUI</button><button class="btn vb no ${S.votes[i]==="NON"?"on":""}" data-act="vote" data-t="${i}" data-v="NON">👎 NON</button></div>
-  </div>`).join("")}</div>
-  <button class="btn next" data-act="next" ${S.votes.every(v=>v)?"":"style=\"opacity:.4\""}>Voir la vérité 🔍</button></div>`,
-
-reveal:()=>{const I=IDEAS[S.idea];return `<div class="screen">
-  <div class="secret">🤫 ${I.secret}</div>
-  <div class="answer ${I.answer==="OUI"?"yes":"no"}">Réponse : ${I.answer} ! ${I.answer==="OUI"?"👍":"👎"}</div>
-  <div class="wins">${TEAMS.map((t,i)=>`<div class="win ${S.votes[i]===I.answer?"":"lose"}" style="background:${t.c}">${t.nm} ${S.votes[i]===I.answer?"+3 🎉":"0"}</div>`).join("")}</div>
-  <button class="btn next" data-act="next">Le podium 🏆</button></div>`;},
-
-podium:()=>{
-  const r=TEAMS.map((t,i)=>({i,s:S.scores[i]})).sort((a,b)=>b.s-a.s);
-  let rank=0,prev=null;r.forEach((o,k)=>{if(o.s!==prev){rank=k+1;prev=o.s;}o.rank=rank;});
-  const order=[r[1],r[0],r[2]],H={1:"30vh",2:"21vh",3:"13vh"},M={1:"🥇",2:"🥈",3:"🥉"};
-  return `<div class="screen">
-  <div class="podium">${order.map(o=>`<div class="pcol" data-rank="${o.rank}"><div class="pn" style="color:${TEAMS[o.i].c}">${o.rank===1?"👑 ":""}${TEAMS[o.i].nm}</div><div class="pp">${o.s} ${Math.abs(o.s)>1?"pts":"pt"}</div><div class="pbar" style="background:${TEAMS[o.i].c}" data-h="${H[o.rank]}">${M[o.rank]}</div></div>`).join("")}</div>
-  <div class="final">Retiens : <b>parle de sa vie</b>, <b>demande ce qui s’est passé</b>, <b>écoute</b> ! 👂</div>
-  <button class="btn next" data-act="again">🔁 Rejouer avec une autre idée</button></div>`;
-}};
-
-let autoTimer=null;
-function render(){
-  clearTimeout(autoTimer);
-  renderScores();
-  $("#main").innerHTML=V[S.screen]();
-  if(S.screen==="turn"&&S.result){
-    const ms=S.result.good?9000:4500,bar=$("#rbar");
-    bar.style.transition="none";bar.style.width="100%";void bar.offsetWidth;
-    bar.style.transition=`width ${ms}ms linear`;bar.style.width="0%";
-    autoTimer=setTimeout(nextTurn,ms);
-  }
-  if(S.screen==="podium")animatePodium();
+function fallback(code){ // vidéo absente : image + bulle
+ if(!onEnd)return;
+ vid.style.display="none";poster.style.display="block";
+ bubble.textContent="« "+CLIPS[code]+" »";bubble.style.display="block";
+ clearTimeout(fallbackTimer);fallbackTimer=setTimeout(finish,4500);
 }
+function finish(){clearTimeout(fallbackTimer);skip.style.display="none";const f=onEnd;onEnd=null;if(f)f();}
+vid.addEventListener("ended",finish);
+skip.onclick=()=>{vid.pause();finish();};
 
-/* ---------- Actions ---------- */
-function pickIdea(){
-  let pool=[0,1,2,3].filter(k=>!S.used.includes(k));
-  if(!pool.length){S.used=[];pool=[0,1,2,3].filter(k=>k!==S.idea);}
-  S.idea=pool[Math.floor(Math.random()*pool.length)];S.used.push(S.idea);
-  S.turn=0;S.clues=0;S.result=null;S.votes=[null,null,null];S.awarded=false;
+function home(){
+ step=0;turn=0;errors=0;dots();
+ vid.removeAttribute("src");vid.style.display="none";poster.style.display="block";bubble.style.display="none";
+ showOv(`<div class="kicker">Atelier · The Mom Test</div><h1>Repars avec<br>un engagement</h1>
+ <p class="sub">Tu vends des chaussures de ski en ligne avec un scan du pied. Marc est skieur. À vous de choisir quoi lui dire… et de repartir avec <b style="color:#F9C74F">du temps, un contact ou de l'argent</b>.</p>
+ <div class="teams">${TEAMS.map(t=>`<span style="background:${t.c}">${t.nm}</span>`).join("")}</div>
+ <button class="btn" data-a="start">▶ Commencer</button>`);
 }
-function answer(good){
-  if(S.screen!=="turn"||S.result)return;
-  const t=curTeam(),I=IDEAS[S.idea];
-  if(good){addPoints(t,1);S.result={good:true,team:t,text:I.clues[S.clues%I.clues.length]};S.clues++;sHappy();}
-  else{S.result={good:false,team:t,text:POLITE[S.turn%POLITE.length]};sBof();}
-  save();render();
+function choose(){
+ const S=STEPS[step];dots();
+ showOv(`<div class="kicker">${S.kicker}</div><div class="q">${S.q}</div>${teamTag()}
+ <div class="choices">${S.choices.map((c,i)=>`<button class="choice" data-a="pick" data-i="${i}"><span class="k">${i+1}</span>${c.t}</button>`).join("")}</div>`);
 }
-function nextTurn(){
-  if(S.screen!=="turn"||!S.result)return;
-  S.result=null;S.turn++;
-  if(S.turn>=TURNS)S.screen="vote";
-  save();render();
+function pick(i){
+ const S=STEPS[step],c=S.choices[i];
+ play(c.clip,()=>result(c));
 }
-function next(){
-  sClick();
-  switch(S.screen){
-    case "home":pickIdea();S.screen="idea";break;
-    case "idea":S.screen="turn";break;
-    case "turn":if(S.result){nextTurn();return;}return;
-    case "vote":
-      if(!S.votes.every(v=>v))return;
-      if(!S.awarded){const A=IDEAS[S.idea].answer;S.votes.forEach((v,i)=>{if(v===A)S.scores[i]+=3;});S.awarded=true;}
-      S.screen="reveal";break;
-    case "reveal":S.screen="podium";break;
-    default:return;
-  }
-  save();render();
+function result(c){
+ const S=STEPS[step];
+ if(S.final){end(c);return;}
+ if(c.ok){
+  showOv(`<div class="verdict"><div class="tag ok">✅ Bonne question</div><div class="lesson">${c.lesson}</div>
+  <button class="btn" data-a="next">Continuer ➜</button></div>`);
+ }else{
+  errors++;
+  showOv(`<div class="verdict"><div class="tag ko">❌ Mauvaise donnée</div><div class="lesson">${c.lesson}</div>
+  <button class="btn" data-a="retry">↩ Reposer une question</button></div>`);
+ }
 }
-function animatePodium(){
-  const cols=[...document.querySelectorAll(".pcol")].sort((a,b)=>b.dataset.rank-a.dataset.rank);
-  cols.forEach((c,k)=>setTimeout(()=>{c.classList.add("show");const b=c.querySelector(".pbar");b.style.height=b.dataset.h;
-    if(k===cols.length-1)setTimeout(()=>{confetti();sFanfare();},800);else tone(440+k*120,0,.25);},300+k*800));
+function end(c){
+ step=3;dots();
+ const win=c.cur!==null;
+ showOv(`<div class="verdict"><div class="tag ${win?"win":"ko"}">${win?"🏆 Tu repars avec un engagement !":"💨 Tu repars les mains vides"}</div>
+ <div class="lesson">${c.lesson}</div>
+ <div class="money">${MONEY.map((m,k)=>`<div class="${c.cur===k?"got":""}"><b>${m[0]}</b>${m[1]}</div>`).join("")}</div>
+ <p class="sub">Mauvaises questions en route : <b style="color:#F9C74F">${errors}</b> · Parle de <b>sa vie</b>, demande <b>le passé</b>, écoute… et finis par un <b>engagement</b>.</p>
+ <div class="row"><button class="btn alt" data-a="other">Essayer une autre fin</button><button class="btn" data-a="home">🔁 Rejouer depuis le début</button></div></div>`);
 }
-function modal(html){const m=document.createElement("div");m.className="modal";m.innerHTML=`<div>${html}</div>`;document.body.appendChild(m);return m;}
-
 document.addEventListener("click",e=>{
-  const b=e.target.closest("[data-act]");if(!b)return;
-  if(b.tagName==="BUTTON")b.blur();
-  ac();
-  const a=b.dataset.act;
-  if(a==="play"||a==="next")next();
-  else if(a==="good")answer(true);
-  else if(a==="bad")answer(false);
-  else if(a==="vote"){const t=+b.dataset.t;S.votes[t]=b.dataset.v;save();sClick();
-    document.querySelectorAll(`[data-act="vote"][data-t="${t}"]`).forEach(x=>x.classList.toggle("on",x.dataset.v===S.votes[t]));
-    const nb=document.querySelector('.screen [data-act="next"]');if(nb)nb.style.opacity=S.votes.every(v=>v)?"1":".4";}
-  else if(a==="again"){
-    const m=modal(`<h2>🔁 Nouvelle idée !</h2><div class="row"><button class="btn next" data-act="keep">Garder les points</button><button class="btn ghost" data-act="zero">Remettre à zéro</button><button class="btn ghost" data-act="close">Annuler</button></div>`);
-    m.addEventListener("click",ev=>{const x=ev.target.closest("[data-act]");if(!x&&ev.target!==m)return;ev.stopPropagation();
-      const k=x?x.dataset.act:"close";m.remove();
-      if(k==="keep"||k==="zero"){if(k==="zero")S.scores=[0,0,0];pickIdea();S.screen="idea";save();sClick();render();}});
-  }
-  else if(a==="reset"){
-    const m=modal(`<h2>Nouvelle partie ? Les points repartent à zéro.</h2><div class="row"><button class="btn next" data-act="yes">Oui</button><button class="btn ghost" data-act="no">Non</button></div>`);
-    m.addEventListener("click",ev=>{const x=ev.target.closest("[data-act]");if(!x&&ev.target!==m)return;ev.stopPropagation();m.remove();
-      if(x&&x.dataset.act==="yes"){S=fresh();save();render();}});
-  }
+ const b=e.target.closest("[data-a]");if(!b)return;b.blur();
+ const a=b.dataset.a;
+ if(a==="start")play("01_intro",choose);
+ else if(a==="pick")pick(+b.dataset.i);
+ else if(a==="next"){step++;turn++;choose();}
+ else if(a==="retry"){turn++;choose();}
+ else if(a==="other"){step=2;turn++;choose();}
+ else if(a==="home")home();
 });
 document.addEventListener("keydown",e=>{
-  if(document.querySelector(".modal"))return;
-  const k=e.key.toLowerCase();
-  if(k==="v"){ac();answer(true);}
-  else if(k==="x"){ac();answer(false);}
-  else if(e.key==="ArrowRight"){e.preventDefault();ac();next();}
+ if(onEnd&&(e.key==="ArrowRight"||e.key===" ")){e.preventDefault();vid.pause();finish();return;}
+ const n=parseInt(e.key,10);
+ const btn=n?document.querySelector(`.overlay.show [data-a="pick"][data-i="${n-1}"]`):null;
+ if(btn){btn.click();return;}
+ if(e.key==="Enter"){const f=document.querySelector(".overlay.show .btn");if(f)f.click();}
 });
-
-/* ---------- Confettis ---------- */
-function confetti(){
-  const cv=$("#confetti"),cx=cv.getContext("2d");cv.width=innerWidth;cv.height=innerHeight;
-  const cols=["#E53935","#1E88E5","#43A047","#F96167","#2F3C7E","#FFC107"],P=[];
-  for(let k=0;k<280;k++)P.push({x:Math.random()*cv.width,y:-20-Math.random()*cv.height*.7,vx:(Math.random()-.5)*4,vy:2+Math.random()*4,s:7+Math.random()*9,r:Math.random()*6,vr:(Math.random()-.5)*.3,c:cols[k%cols.length]});
-  const t0=performance.now();
-  (function f(t){cx.clearRect(0,0,cv.width,cv.height);
-    P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.03;p.r+=p.vr;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);cx.restore();});
-    if(t-t0<6500)requestAnimationFrame(f);else cx.clearRect(0,0,cv.width,cv.height);})(t0);
-}
-
-if(S.screen!=="home"&&S.idea===null)S.screen="home";
-render();
+home();
 })();
 </script>
 </body>

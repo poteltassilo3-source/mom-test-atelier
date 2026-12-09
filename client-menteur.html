@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Le client menteur 🤥 · The Mom Test</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A4%A5%3C/text%3E%3C/svg%3E">
+<style>
+:root{--navy:#2F3C7E;--coral:#F96167;--bg:#FFF8F3;--red:#E53935;--blue:#1E88E5;--green:#43A047;--ok:#2EB872;--ko:#F96167}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--navy);overflow:hidden;font-size:clamp(14px,1.2vw,24px);user-select:none}
+button{font-family:inherit;cursor:pointer;border:none}
+#app{height:100vh;display:flex;flex-direction:column}
+
+/* Score */
+.scores{display:flex;justify-content:center;gap:2.5em;padding:1em 1em .4em}
+.sc{display:flex;flex-direction:column;align-items:center;gap:.2em;transition:transform .3s}
+.sc .ball{width:4.2em;height:4.2em;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:1.6em;font-weight:900;box-shadow:0 6px 16px rgba(0,0,0,.18);border:5px solid #fff}
+.sc .nm{font-weight:900;font-size:1.1em}
+.sc.cur{transform:scale(1.18)}
+.sc.cur .ball{animation:glow 1.2s infinite}
+@keyframes glow{50%{box-shadow:0 0 0 10px rgba(249,97,103,.3)}}
+.pop{animation:popn .5s}
+@keyframes popn{40%{transform:scale(1.5)}}
+
+/* Corner */
+.reset{position:fixed;top:.8em;right:1em;background:transparent;color:#b3b7cf;font-size:.85em;font-weight:600;padding:.3em .6em;border-radius:.5em;z-index:5}
+.reset:hover{color:var(--navy);background:#fff}
+
+main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:1em 2em 2em;gap:1.2em;position:relative}
+.screen{display:flex;flex-direction:column;align-items:center;gap:1.1em;animation:enter .5s cubic-bezier(.3,1.4,.5,1)}
+@keyframes enter{from{opacity:0;transform:scale(.9) translateY(20px)}to{opacity:1;transform:none}}
+
+h1{font-size:5.2em;font-weight:900;line-height:1;color:var(--navy)}
+.sub{font-size:2.2em;font-weight:800;color:var(--coral);max-width:22em;line-height:1.2}
+.big-emoji{font-size:11em;line-height:1;animation:bob 2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-14px) rotate(-4deg)}}
+.idea-title{font-size:4.2em;font-weight:900;color:var(--navy);line-height:1.05}
+
+.btn{font-weight:900;border-radius:1em;transition:transform .12s,box-shadow .2s;color:#fff}
+.btn:hover{transform:translateY(-3px) scale(1.03)}
+.btn:active{transform:scale(.97)}
+.play{background:var(--coral);font-size:3em;padding:.45em 2.2em;box-shadow:0 10px 0 #c8434a,0 16px 30px rgba(249,97,103,.4)}
+.next{background:var(--navy);font-size:2em;padding:.5em 1.8em;box-shadow:0 8px 0 #1c2554}
+.ghost{background:#fff;color:var(--navy);font-size:1.4em;padding:.55em 1.4em;box-shadow:0 5px 0 #d7daea}
+
+.teams-home{display:flex;gap:1.5em;margin:.4em 0}
+.tchip{font-size:1.8em;font-weight:900;color:#fff;padding:.4em 1.2em;border-radius:99px;box-shadow:0 6px 0 rgba(0,0,0,.15)}
+
+/* Tours */
+.who{font-size:3.6em;font-weight:900;line-height:1.1}
+.who span{color:#fff;padding:.05em .45em;border-radius:.3em;display:inline-block}
+.turnno{font-size:1.3em;font-weight:800;color:#9aa0c3}
+.choices{display:flex;gap:2em;margin-top:.4em}
+.choice{width:11em;height:6.5em;font-size:2.6em;border-radius:.6em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1em;line-height:1.05}
+.choice .e{font-size:1.5em}
+.good{background:var(--ok);box-shadow:0 10px 0 #1f8a54}
+.bad{background:var(--ko);box-shadow:0 10px 0 #c8434a}
+.hint{position:fixed;bottom:.9em;left:0;right:0;text-align:center;color:#9aa0c3;font-weight:700;font-size:1.15em}
+.hint b{color:var(--ok)} .hint i{color:var(--ko);font-style:normal;font-weight:700}
+
+.result{display:flex;flex-direction:column;align-items:center;gap:.6em;max-width:44em}
+.result .tag{font-size:2.2em;font-weight:900;color:#fff;padding:.25em 1em;border-radius:99px}
+.bubble{background:#fff;border-radius:1.2em;padding:.7em 1.1em;font-size:3.6em;font-weight:900;line-height:1.15;box-shadow:0 12px 30px rgba(47,60,126,.15);position:relative}
+.bubble.clue{color:var(--navy);border:6px solid var(--ok)}
+.bubble.polite{color:var(--coral);border:6px solid var(--coral)}
+.bar{width:22em;height:10px;background:#ecebf3;border-radius:10px;overflow:hidden;margin-top:.6em}
+.bar div{height:100%;background:var(--navy);width:100%}
+.shake{animation:shake .5s}
+@keyframes shake{20%,60%{transform:translateX(-14px)}40%,80%{transform:translateX(14px)}}
+
+/* Vote */
+.vrows{display:flex;gap:2em}
+.vcol{background:#fff;border-radius:1.2em;padding:1em 1.2em;display:flex;flex-direction:column;align-items:center;gap:.7em;box-shadow:0 8px 24px rgba(47,60,126,.1);border-top:12px solid}
+.vcol .tn{font-size:2em;font-weight:900}
+.vbtns{display:flex;gap:.7em}
+.vb{font-size:2em;padding:.5em .8em;border-radius:.6em;background:#f0f1f8;color:var(--navy);border:5px solid transparent}
+.vb.on.yes{background:var(--ok);color:#fff}
+.vb.on.no{background:var(--ko);color:#fff}
+.vb.on{transform:scale(1.08)}
+
+/* Révélation */
+.secret{background:#fff;border-radius:1.2em;padding:.8em 1.2em;font-size:3em;font-weight:800;line-height:1.2;max-width:24em;box-shadow:0 12px 30px rgba(47,60,126,.15)}
+.answer{font-size:5em;font-weight:900}
+.answer.yes{color:var(--ok)} .answer.no{color:var(--ko)}
+.wins{display:flex;gap:1.2em}
+.win{font-size:1.6em;font-weight:900;color:#fff;padding:.35em 1em;border-radius:99px}
+.win.lose{opacity:.35}
+
+/* Podium */
+.podium{display:flex;align-items:flex-end;gap:1.4em;height:42vh}
+.pcol{display:flex;flex-direction:column;align-items:center;width:11em}
+.pcol .pn{font-size:2em;font-weight:900;opacity:0;transition:opacity .4s .6s}
+.pcol .pp{font-size:1.6em;font-weight:800;opacity:0;transition:opacity .4s .6s;margin-bottom:.2em}
+.pcol.show .pn,.pcol.show .pp{opacity:1}
+.pbar{width:100%;height:0;border-radius:.8em .8em 0 0;display:grid;place-items:start center;padding-top:.3em;font-size:3.4em;transition:height 1s cubic-bezier(.3,1.3,.5,1)}
+.final{font-size:2.3em;font-weight:900;color:var(--navy);background:#fff;padding:.4em 1em;border-radius:1em;box-shadow:0 8px 24px rgba(47,60,126,.12)}
+.final b{color:var(--coral)}
+.row{display:flex;gap:1em;align-items:center;flex-wrap:wrap;justify-content:center}
+
+.modal{position:fixed;inset:0;background:rgba(47,60,126,.55);display:grid;place-items:center;z-index:20}
+.modal>div{background:#fff;border-radius:1.4em;padding:1.4em 2em;display:flex;flex-direction:column;gap:1em;align-items:center}
+.modal h2{font-size:2.2em}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:30}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="scores" id="scores"></div>
+  <button class="reset" data-act="reset">↺ Nouvelle partie</button>
+  <main id="main"></main>
+</div>
+<canvas id="confetti"></canvas>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------- Données ---------- */
+const TEAMS=[{nm:"Rouge",c:"#E53935",s:"#b71c1c"},{nm:"Bleu",c:"#1E88E5",s:"#1259a0"},{nm:"Vert",c:"#43A047",s:"#2c6e2f"}];
+const IDEAS=[
+  {emoji:"📱",title:"Une appli pour réviser",answer:"NON",
+   clues:["Il révise toujours avec ses amis à la bibliothèque. 📚","À son dernier examen, il a eu une très bonne note. 🎉","Il n’a jamais téléchargé d’appli pour réviser. 🚫📱"],
+   secret:"En vrai, il révise déjà avec ses amis et n’a jamais eu besoin d’une appli."},
+  {emoji:"🥐",title:"Un food truck de petit-déj devant l’école",answer:"NON",
+   clues:["Ce matin, il a mangé des tartines à la maison. 🍞","Il prend toujours son petit-déj chez lui avant de partir. 🏠","Il n’a jamais acheté de petit-déj sur le chemin de l’école. 🚫🥐"],
+   secret:"En vrai, il mange toujours à la maison et n’achète jamais rien le matin."},
+  {emoji:"🚲",title:"La réparation de vélos à domicile",answer:"OUI",
+   clues:["Le mois passé, son vélo est resté cassé 2 semaines. 😩","Il a pris le bus pendant 10 jours en attendant. 🚌","La réparation lui a coûté 90 CHF et une demi-journée de congé. 💸"],
+   secret:"En vrai, son vélo casse souvent et ça lui a déjà coûté du temps et de l’argent."},
+  {emoji:"🏠",title:"Une plateforme pour trouver un colocataire",answer:"OUI",
+   clues:["Il a cherché une coloc pendant 2 mois. 🗓️","Il a envoyé plus de 40 messages, souvent sans réponse. 📨","En attendant, il a dormi 3 semaines chez son cousin. 🛋️"],
+   secret:"En vrai, il a galéré pendant 2 mois pour trouver une coloc."}
+];
+const POLITE=["Super idée, j’adore ! 😍","Oh oui, je l’achèterais ! 🤩","Trop bien, c’est génial ! 🥰"];
+const ROUNDS=3, TURNS=ROUNDS*TEAMS.length;
+
+/* ---------- État ---------- */
+const KEY="client-menteur-v1";
+function fresh(){return {screen:"home",scores:[0,0,0],idea:null,used:[],turn:0,clues:0,result:null,votes:[null,null,null],awarded:false};}
+let S;
+try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY))||{});}catch(e){S=fresh();}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+
+const $=s=>document.querySelector(s);
+const curTeam=()=>S.turn%TEAMS.length;
+
+/* ---------- Sons ---------- */
+let AC=null;
+function ac(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();}catch(e){AC=null;}return AC;}
+function tone(f,t,d,type="triangle",v=.25,f2){const a=ac();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,a.currentTime+t);if(f2)o.frequency.linearRampToValueAtTime(f2,a.currentTime+t+d);g.gain.setValueAtTime(0,a.currentTime+t);g.gain.linearRampToValueAtTime(v,a.currentTime+t+.02);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+t+d);o.connect(g);g.connect(a.destination);o.start(a.currentTime+t);o.stop(a.currentTime+t+d+.05);}
+const sHappy=()=>[523,659,784,1047].forEach((f,k)=>tone(f,k*.09,.3,"triangle",.3));
+const sBof=()=>{tone(392,0,.35,"sawtooth",.12,370);tone(330,.35,.7,"sawtooth",.12,260);};
+const sClick=()=>tone(700,0,.07,"sine",.15);
+const sFanfare=()=>[392,523,659,784,659,784,1047].forEach((f,k)=>tone(f,k*.13,.35,"triangle",.28));
+
+/* ---------- Scores ---------- */
+function renderScores(){
+  const show=S.screen!=="home";
+  $("#scores").style.visibility=show?"visible":"hidden";
+  $("#scores").innerHTML=TEAMS.map((t,i)=>`<div class="sc ${S.screen==="turn"&&!S.result&&curTeam()===i?"cur":""}" id="sc${i}"><div class="ball" style="background:${t.c}">${S.scores[i]}</div><div class="nm" style="color:${t.c}">${t.nm}</div></div>`).join("");
+}
+function addPoints(i,p){S.scores[i]+=p;save();renderScores();const b=$("#sc"+i+" .ball");if(b){b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop");}}
+
+/* ---------- Écrans ---------- */
+const teamSpan=i=>`<span style="background:${TEAMS[i].c}">${TEAMS[i].nm.toUpperCase()}</span>`;
+const V={
+home:()=>`<div class="screen">
+  <h1>Le client menteur 🤥</h1>
+  <div class="sub">Posez des questions sur sa vie, pas sur votre idée !</div>
+  <div class="teams-home">${TEAMS.map(t=>`<div class="tchip" style="background:${t.c}">${t.nm}</div>`).join("")}</div>
+  <button class="btn play" data-act="play">▶ Jouer</button></div>`,
+
+idea:()=>{const I=IDEAS[S.idea];return `<div class="screen">
+  <div class="big-emoji">${I.emoji}</div>
+  <div class="idea-title">${I.title}</div>
+  <div class="sub">Le client dit qu’il adore… mais est-ce vrai ? 🤔</div>
+  <button class="btn next" data-act="next">C’est parti ➜</button></div>`;},
+
+turn:()=>{
+  if(S.result){const r=S.result;return `<div class="screen result">
+    <div class="tag" style="background:${r.good?"var(--ok)":"var(--ko)"}">${r.good?"✅ +1 point pour "+TEAMS[r.team].nm+" !":"❌ 0 point… le client ment poliment"}</div>
+    <div class="bubble ${r.good?"clue":"polite"} ${r.good?"":"shake"}">${r.good?"🔎 ":""}${r.text}</div>
+    <div class="bar"><div id="rbar"></div></div>
+    <button class="btn ghost" data-act="next">Équipe suivante ➜</button></div>`;}
+  const t=curTeam(),round=Math.floor(S.turn/TEAMS.length)+1;
+  return `<div class="screen">
+    <div class="turnno">Tour ${round} / ${ROUNDS}</div>
+    <div class="who">C’est à l’équipe ${teamSpan(t)} de poser 1 question</div>
+    <div class="choices">
+      <button class="btn choice good" data-act="good"><span class="e">✅</span>Bonne question !</button>
+      <button class="btn choice bad" data-act="bad"><span class="e">❌</span>Mauvaise question…</button>
+    </div></div>
+    <div class="hint"><b>✅ sa vie, le passé</b> &nbsp;—&nbsp; <i>❌ ton idée, le futur</i></div>`;
+},
+
+vote:()=>`<div class="screen">
+  <div class="who" style="font-size:3.2em">Alors… le client a vraiment besoin de cette idée ? ${IDEAS[S.idea].emoji}</div>
+  <div class="vrows">${TEAMS.map((t,i)=>`<div class="vcol" style="border-color:${t.c}">
+    <div class="tn" style="color:${t.c}">${t.nm}</div>
+    <div class="vbtns"><button class="btn vb yes ${S.votes[i]==="OUI"?"on":""}" data-act="vote" data-t="${i}" data-v="OUI">👍 OUI</button><button class="btn vb no ${S.votes[i]==="NON"?"on":""}" data-act="vote" data-t="${i}" data-v="NON">👎 NON</button></div>
+  </div>`).join("")}</div>
+  <button class="btn next" data-act="next" ${S.votes.every(v=>v)?"":"style=\"opacity:.4\""}>Voir la vérité 🔍</button></div>`,
+
+reveal:()=>{const I=IDEAS[S.idea];return `<div class="screen">
+  <div class="secret">🤫 ${I.secret}</div>
+  <div class="answer ${I.answer==="OUI"?"yes":"no"}">Réponse : ${I.answer} ! ${I.answer==="OUI"?"👍":"👎"}</div>
+  <div class="wins">${TEAMS.map((t,i)=>`<div class="win ${S.votes[i]===I.answer?"":"lose"}" style="background:${t.c}">${t.nm} ${S.votes[i]===I.answer?"+3 🎉":"0"}</div>`).join("")}</div>
+  <button class="btn next" data-act="next">Le podium 🏆</button></div>`;},
+
+podium:()=>{
+  const r=TEAMS.map((t,i)=>({i,s:S.scores[i]})).sort((a,b)=>b.s-a.s);
+  let rank=0,prev=null;r.forEach((o,k)=>{if(o.s!==prev){rank=k+1;prev=o.s;}o.rank=rank;});
+  const order=[r[1],r[0],r[2]],H={1:"30vh",2:"21vh",3:"13vh"},M={1:"🥇",2:"🥈",3:"🥉"};
+  return `<div class="screen">
+  <div class="podium">${order.map(o=>`<div class="pcol" data-rank="${o.rank}"><div class="pn" style="color:${TEAMS[o.i].c}">${o.rank===1?"👑 ":""}${TEAMS[o.i].nm}</div><div class="pp">${o.s} ${Math.abs(o.s)>1?"pts":"pt"}</div><div class="pbar" style="background:${TEAMS[o.i].c}" data-h="${H[o.rank]}">${M[o.rank]}</div></div>`).join("")}</div>
+  <div class="final">Retiens : <b>parle de sa vie</b>, <b>demande ce qui s’est passé</b>, <b>écoute</b> ! 👂</div>
+  <button class="btn next" data-act="again">🔁 Rejouer avec une autre idée</button></div>`;
+}};
+
+let autoTimer=null;
+function render(){
+  clearTimeout(autoTimer);
+  renderScores();
+  $("#main").innerHTML=V[S.screen]();
+  if(S.screen==="turn"&&S.result){
+    const ms=S.result.good?9000:4500,bar=$("#rbar");
+    bar.style.transition="none";bar.style.width="100%";void bar.offsetWidth;
+    bar.style.transition=`width ${ms}ms linear`;bar.style.width="0%";
+    autoTimer=setTimeout(nextTurn,ms);
+  }
+  if(S.screen==="podium")animatePodium();
+}
+
+/* ---------- Actions ---------- */
+function pickIdea(){
+  let pool=[0,1,2,3].filter(k=>!S.used.includes(k));
+  if(!pool.length){S.used=[];pool=[0,1,2,3].filter(k=>k!==S.idea);}
+  S.idea=pool[Math.floor(Math.random()*pool.length)];S.used.push(S.idea);
+  S.turn=0;S.clues=0;S.result=null;S.votes=[null,null,null];S.awarded=false;
+}
+function answer(good){
+  if(S.screen!=="turn"||S.result)return;
+  const t=curTeam(),I=IDEAS[S.idea];
+  if(good){addPoints(t,1);S.result={good:true,team:t,text:I.clues[S.clues%I.clues.length]};S.clues++;sHappy();}
+  else{S.result={good:false,team:t,text:POLITE[S.turn%POLITE.length]};sBof();}
+  save();render();
+}
+function nextTurn(){
+  if(S.screen!=="turn"||!S.result)return;
+  S.result=null;S.turn++;
+  if(S.turn>=TURNS)S.screen="vote";
+  save();render();
+}
+function next(){
+  sClick();
+  switch(S.screen){
+    case "home":pickIdea();S.screen="idea";break;
+    case "idea":S.screen="turn";break;
+    case "turn":if(S.result){nextTurn();return;}return;
+    case "vote":
+      if(!S.votes.every(v=>v))return;
+      if(!S.awarded){const A=IDEAS[S.idea].answer;S.votes.forEach((v,i)=>{if(v===A)S.scores[i]+=3;});S.awarded=true;}
+      S.screen="reveal";break;
+    case "reveal":S.screen="podium";break;
+    default:return;
+  }
+  save();render();
+}
+function animatePodium(){
+  const cols=[...document.querySelectorAll(".pcol")].sort((a,b)=>b.dataset.rank-a.dataset.rank);
+  cols.forEach((c,k)=>setTimeout(()=>{c.classList.add("show");const b=c.querySelector(".pbar");b.style.height=b.dataset.h;
+    if(k===cols.length-1)setTimeout(()=>{confetti();sFanfare();},800);else tone(440+k*120,0,.25);},300+k*800));
+}
+function modal(html){const m=document.createElement("div");m.className="modal";m.innerHTML=`<div>${html}</div>`;document.body.appendChild(m);return m;}
+
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-act]");if(!b)return;
+  if(b.tagName==="BUTTON")b.blur();
+  ac();
+  const a=b.dataset.act;
+  if(a==="play"||a==="next")next();
+  else if(a==="good")answer(true);
+  else if(a==="bad")answer(false);
+  else if(a==="vote"){const t=+b.dataset.t;S.votes[t]=b.dataset.v;save();sClick();
+    document.querySelectorAll(`[data-act="vote"][data-t="${t}"]`).forEach(x=>x.classList.toggle("on",x.dataset.v===S.votes[t]));
+    const nb=document.querySelector('.screen [data-act="next"]');if(nb)nb.style.opacity=S.votes.every(v=>v)?"1":".4";}
+  else if(a==="again"){
+    const m=modal(`<h2>🔁 Nouvelle idée !</h2><div class="row"><button class="btn next" data-act="keep">Garder les points</button><button class="btn ghost" data-act="zero">Remettre à zéro</button><button class="btn ghost" data-act="close">Annuler</button></div>`);
+    m.addEventListener("click",ev=>{const x=ev.target.closest("[data-act]");if(!x&&ev.target!==m)return;ev.stopPropagation();
+      const k=x?x.dataset.act:"close";m.remove();
+      if(k==="keep"||k==="zero"){if(k==="zero")S.scores=[0,0,0];pickIdea();S.screen="idea";save();sClick();render();}});
+  }
+  else if(a==="reset"){
+    const m=modal(`<h2>Nouvelle partie ? Les points repartent à zéro.</h2><div class="row"><button class="btn next" data-act="yes">Oui</button><button class="btn ghost" data-act="no">Non</button></div>`);
+    m.addEventListener("click",ev=>{const x=ev.target.closest("[data-act]");if(!x&&ev.target!==m)return;ev.stopPropagation();m.remove();
+      if(x&&x.dataset.act==="yes"){S=fresh();save();render();}});
+  }
+});
+document.addEventListener("keydown",e=>{
+  if(document.querySelector(".modal"))return;
+  const k=e.key.toLowerCase();
+  if(k==="v"){ac();answer(true);}
+  else if(k==="x"){ac();answer(false);}
+  else if(e.key==="ArrowRight"){e.preventDefault();ac();next();}
+});
+
+/* ---------- Confettis ---------- */
+function confetti(){
+  const cv=$("#confetti"),cx=cv.getContext("2d");cv.width=innerWidth;cv.height=innerHeight;
+  const cols=["#E53935","#1E88E5","#43A047","#F96167","#2F3C7E","#FFC107"],P=[];
+  for(let k=0;k<280;k++)P.push({x:Math.random()*cv.width,y:-20-Math.random()*cv.height*.7,vx:(Math.random()-.5)*4,vy:2+Math.random()*4,s:7+Math.random()*9,r:Math.random()*6,vr:(Math.random()-.5)*.3,c:cols[k%cols.length]});
+  const t0=performance.now();
+  (function f(t){cx.clearRect(0,0,cv.width,cv.height);
+    P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.03;p.r+=p.vr;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);cx.restore();});
+    if(t-t0<6500)requestAnimationFrame(f);else cx.clearRect(0,0,cv.width,cv.height);})(t0);
+}
+
+if(S.screen!=="home"&&S.idea===null)S.screen="home";
+render();
+})();
+</script>
+</body>
+</html>
