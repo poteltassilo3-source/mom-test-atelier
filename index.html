@@ -49,13 +49,28 @@ h1{font-size:clamp(34px,5.5vw,96px);font-weight:900;line-height:1;text-align:cen
 .rc{background:rgba(255,255,255,.08);border-radius:.8em;padding:.6em .9em;display:grid;gap:.2em;font-size:clamp(13px,1.2vw,19px)}
 .rc b{font-size:1.05em}.rc span{font-weight:700;color:#fff}.rc small{color:#cfd3ef;font-size:.95em;line-height:1.35}.rc small em{font-style:normal;color:var(--gold)}
 .overlay{overflow-y:auto;justify-content:safe center}
-.scens{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2em;width:min(1300px,94vw)}
-.scen{background:#fff;color:var(--navy);border-radius:1em;overflow:hidden;display:flex;flex-direction:column;text-align:left;box-shadow:0 6px 0 rgba(0,0,0,.25);transition:transform .12s}
-.scen:hover{transform:translateY(-4px) scale(1.02)}
-.scen img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
-.scen .nm{font-weight:900;font-size:clamp(16px,1.6vw,28px);padding:.5em .7em 0}
-.scen small{font-weight:600;color:#55608f;font-size:clamp(12px,1vw,17px);padding:.2em .9em .9em}
-@media(max-width:800px){.scens{grid-template-columns:repeat(2,1fr)}}
+.overlay.menu{background:radial-gradient(1200px 600px at 15% -10%,rgba(249,97,103,.28),transparent 60%),radial-gradient(1000px 600px at 110% 110%,rgba(47,60,126,.75),transparent 60%),#070a1f;backdrop-filter:none}
+.menu h1{font-size:clamp(30px,4.4vw,76px);letter-spacing:-.02em}
+.menu h1 span{background:linear-gradient(90deg,#F9C74F,#F96167);-webkit-background-clip:text;background-clip:text;color:transparent}
+.scens{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(12px,1.6vw,26px);width:min(1340px,94vw);margin-top:1vh}
+.scen{position:relative;aspect-ratio:3/4;border-radius:18px;overflow:hidden;background:#111;padding:0;text-align:left;color:#fff;box-shadow:0 18px 40px rgba(0,0,0,.45);transition:transform .25s ease,box-shadow .25s ease;animation:rise .6s both}
+.scen:nth-child(2){animation-delay:.08s}.scen:nth-child(3){animation-delay:.16s}.scen:nth-child(4){animation-delay:.24s}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.scen img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%;transition:transform .6s ease,filter .3s}
+.scen::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(5,8,28,.55) 60%,rgba(5,8,28,.96) 100%)}
+.scen .info{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:clamp(12px,1.4vw,22px);display:flex;flex-direction:column;gap:6px}
+.scen .tag2{align-self:flex-start;font-size:clamp(10px,.8vw,13px);font-weight:800;letter-spacing:.1em;text-transform:uppercase;background:rgba(255,255,255,.16);backdrop-filter:blur(6px);padding:4px 10px;border-radius:99px}
+.scen .nm{font-weight:900;font-size:clamp(18px,1.9vw,32px);line-height:1.05}
+.scen small{color:#d5d9f2;font-size:clamp(11px,.95vw,15px);line-height:1.3}
+.scen .who{color:#F9C74F;font-weight:800;font-size:clamp(11px,.9vw,14px)}
+.scen .play{position:absolute;z-index:2;top:50%;left:50%;width:clamp(54px,5vw,78px);height:clamp(54px,5vw,78px);margin:calc(clamp(54px,5vw,78px)/-2) 0 0 calc(clamp(54px,5vw,78px)/-2);border-radius:50%;background:rgba(255,255,255,.92);color:#F96167;display:grid;place-items:center;font-size:clamp(20px,2vw,30px);padding-left:5px;opacity:0;transform:scale(.7);transition:.25s;box-shadow:0 0 0 10px rgba(255,255,255,.18)}
+.scen:hover,.scen:focus-visible{transform:translateY(-8px) scale(1.03);box-shadow:0 0 0 3px #F9C74F,0 28px 60px rgba(0,0,0,.6);outline:none}
+.scen:hover img{transform:scale(1.08)}
+.scen:hover .play,.scen:focus-visible .play{opacity:1;transform:scale(1)}
+.hint{color:#8f96c4;font-size:clamp(12px,1vw,16px);margin-top:.5vh}
+@media(hover:none){.scen .play{opacity:.95;transform:scale(.85)}}
+@media(max-width:800px){.scens{grid-template-columns:repeat(2,1fr)}.scen .nm{font-size:15px}.scen small,.scen .who{font-size:11px}.scen .tag2{font-size:9px;padding:3px 7px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}.scen .info{padding:10px;gap:4px}}
+@media(hover:none){.hint{display:none}.scen .play{display:none}}
 .voix{width:min(1100px,94vw);display:grid;gap:18px;text-align:left}
 .voix h2{color:#F9C74F;font-size:22px;margin-top:8px}
 .vrow{display:grid;grid-template-columns:44px 130px 1fr 150px;gap:10px;align-items:center;background:rgba(255,255,255,.08);border-radius:10px;padding:6px 10px;font-size:15px}
@@ -388,8 +403,8 @@ const vid=$("#vid"),poster=$("#poster"),bubble=$("#bubble"),ov=$("#ov"),skip=$("
 let S=null,step=0,path=[],onEnd=null,fallbackTimer=null;
 
 function dots(){document.querySelectorAll("#dots i").forEach((d,i)=>d.classList.toggle("on",i<step));}
-function hideOv(){ov.classList.remove("show");ov.innerHTML="";}
-function showOv(html){ov.innerHTML=html;ov.classList.add("show");ov.scrollTop=0;}
+function hideOv(){ov.classList.remove("show","menu");ov.innerHTML="";}
+function showOv(html){ov.classList.remove("menu");ov.innerHTML=html;ov.classList.add("show");ov.scrollTop=0;}
 function play(code,then){
  hideOv();clearTimeout(fallbackTimer);onEnd=then;skip.style.display="block";bubble.style.display="none";
  vid.style.display="block";poster.style.display="none";vid.src="videos/"+code+".mp4";
@@ -403,9 +418,11 @@ skip.onclick=()=>{vid.pause();finish();};
 
 function menu(){
  S=null;step=0;path=[];dots();vid.removeAttribute("src");vid.style.display="none";poster.style.display="none";bubble.style.display="none";
- showOv(`<div class="kicker">Atelier · The Mom Test</div><h1>Repars avec<br>un engagement</h1>
- <p class="sub">Choisis le projet de ton groupe.</p>
- <div class="scens">${ORDER.map(k=>{const s=SCEN[k];return `<button class="scen" data-a="scen" data-s="${k}"><img src="${s.poster}" alt=""><span class="nm">${s.emoji} ${s.name}</span><small>${s.card} · avec ${s.who}</small></button>`}).join("")}</div>`);
+ showOv(`<div class="kicker">Atelier · The Mom Test</div><h1>Repars avec <span>un engagement</span></h1>
+ <p class="sub">Un client, une conversation, tes choix. Choisis le projet de ton groupe.</p>
+ <div class="scens">${ORDER.map(k=>{const s=SCEN[k];return `<button class="scen" data-a="scen" data-s="${k}"><img src="${s.poster}" alt=""><span class="play">▶</span><span class="info"><span class="tag2">${s.emoji} ${s.name}</span><span class="nm">${s.card}</span><span class="who">Avec ${s.who} · env. 5 min</span></span></button>`}).join("")}</div>
+ <p class="hint">Astuce : touches 1 à 4 pour choisir, flèche → pour passer une réplique.</p>`);
+ ov.classList.add("menu");
 }
 function home(k){
  S=SCEN[k];step=0;path=[];dots();vid.removeAttribute("src");vid.style.display="none";poster.src=S.poster;poster.alt=S.who;poster.style.display="block";bubble.style.display="none";
